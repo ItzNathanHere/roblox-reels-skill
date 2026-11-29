@@ -76,6 +76,14 @@
   footer { border-top: 3px solid var(--line); padding: 26px 0 40px; font-size: 14px; color: var(--muted); }
   footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
 
+  .skgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
+  .sk { display: flex; flex-direction: column; background: var(--cream); border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); text-decoration: none; transition: transform .08s, box-shadow .08s; }
+  .sk:hover { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 var(--ink); }
+  .sk img { width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; display: block; border-bottom: 3px solid var(--ink); background: #000; }
+  .sk div { padding: 12px 14px 14px; }
+  .sk b { font-family: "DejaVu Sans Mono", ui-monospace, monospace; font-size: 15px; }
+  .sk p { margin: 6px 0 8px; font-size: 14px; color: var(--muted); }
+  .sk small { font-size: 12px; color: var(--sky); font-weight: 700; }
   @media (max-width: 760px) {
     .hero { grid-template-columns: 1fr; gap: 64px; padding-top: 36px; }
     .phone { max-width: 300px; margin: 0 auto; }
@@ -170,19 +178,38 @@
   <section id="skills">
     <div class="wrap">
       <h2>Skills in the pack</h2>
-      <p class="sub">Seven skills. Start with <code>roblox-reels</code>; the others go deeper on one area.</p>
-      <table>
-        <thead><tr><th scope="col">Skill</th><th scope="col">What it does</th></tr></thead>
-        <tbody>
-          <tr><td>roblox-reels<span class="tag">Start here</span></td><td>30-60 s narrated "In this town" reels with original blocky characters, from script to captioned MP4. Ships the Hat Town source, scripts and audio.</td></tr>
-          <tr><td>roblox-in-this-town</td><td>What makes Roblox story shorts go viral, and how to build them in Roblox Studio over MCP.</td></tr>
-          <tr><td>cartoon-3d-short</td><td>55-70 s cartoon stories: 2D characters in a painted 3D world, with acting presets and QA agents.</td></tr>
-          <tr><td>claude-animated-shorts</td><td>The original bridge-short version of the cartoon 3D skill, with its full source and measured look reports.</td></tr>
-          <tr><td>captions</td><td>Word-synced captions as a green-screen or alpha clip, kept clear of the Shorts UI.</td></tr>
-          <tr><td>minecraft-shorts</td><td>Minecraft short scripts with an in-game test list and a shot list.</td></tr>
-          <tr><td>minecraft-story</td><td>2:15 "In this world" Minecraft story videos, built code-first with sub-agents.</td></tr>
-        </tbody>
-      </table>
+      <p class="sub">Seven skills, each with a 4-second preview. Start with <code>roblox-reels</code>; the others go deeper on one area.</p>
+      <div class="skgrid">
+        <a class="sk" href="https://github.com/playlikemen/roblox-reels-skill/tree/main/skills/roblox-reels">
+          <img src="skills/roblox-reels.gif" width="270" height="480" loading="lazy" alt="roblox-reels demo: Hat Town, rendered by this skill">
+          <div><b>roblox-reels</b><span class="tag">Start here</span><p>30-60 s narrated "In this town" reels with original blocky characters, from script to captioned MP4. Ships the Hat Town source, scripts and audio.</p><small>Hat Town, rendered by this skill</small></div>
+        </a>
+        <a class="sk" href="https://github.com/playlikemen/roblox-reels-skill/tree/main/skills/roblox-in-this-town">
+          <img src="skills/roblox-in-this-town.gif" width="270" height="480" loading="lazy" alt="roblox-in-this-town demo: The rule-story format it teaches">
+          <div><b>roblox-in-this-town</b><p>What makes Roblox story shorts go viral, and how to build them in Roblox Studio over MCP.</p><small>The rule-story format it teaches</small></div>
+        </a>
+        <a class="sk" href="https://github.com/playlikemen/roblox-reels-skill/tree/main/skills/cartoon-3d-short">
+          <img src="skills/cartoon-3d-short.gif" width="270" height="480" loading="lazy" alt="cartoon-3d-short demo: "Cut the Rope" by fahniazz, made with it">
+          <div><b>cartoon-3d-short</b><p>55-70 s cartoon stories: 2D characters in a painted 3D world, with acting presets and QA agents.</p><small>"Cut the Rope" by fahniazz, made with it</small></div>
+        </a>
+        <a class="sk" href="https://github.com/playlikemen/roblox-reels-skill/tree/main/skills/claude-animated-shorts">
+          <img src="skills/claude-animated-shorts.gif" width="270" height="480" loading="lazy" alt="claude-animated-shorts demo: Illustration of its bridge pipeline">
+          <div><b>claude-animated-shorts</b><p>The original bridge-short version of the cartoon 3D skill, with its full source and measured look reports.</p><small>Illustration of its bridge pipeline</small></div>
+        </a>
+        <a class="sk" href="https://github.com/playlikemen/roblox-reels-skill/tree/main/skills/captions">
+          <img src="skills/captions.gif" width="270" height="480" loading="lazy" alt="captions demo: Hat Town caption layer (alpha)">
+          <div><b>captions</b><p>Word-synced captions as a green-screen or alpha clip, kept clear of the Shorts UI.</p><small>Hat Town caption layer (alpha)</small></div>
+        </a>
+        <a class="sk" href="https://github.com/playlikemen/roblox-reels-skill/tree/main/skills/minecraft-shorts">
+          <img src="skills/minecraft-shorts.gif" width="270" height="480" loading="lazy" alt="minecraft-shorts demo: Illustration of the script it writes">
+          <div><b>minecraft-shorts</b><p>Minecraft short scripts with an in-game test list and a shot list.</p><small>Illustration of the script it writes</small></div>
+        </a>
+        <a class="sk" href="https://github.com/playlikemen/roblox-reels-skill/tree/main/skills/minecraft-story">
+          <img src="skills/minecraft-story.gif" width="270" height="480" loading="lazy" alt="minecraft-story demo: Illustration of its layout check">
+          <div><b>minecraft-story</b><p>2:15 "In this world" Minecraft story videos, built code-first with sub-agents.</p><small>Illustration of its layout check</small></div>
+        </a>
+      </div>
+      <p class="sub" style="margin-top:14px;font-size:13px">The Minecraft skills output scripts and in-game takes, and the bridge template needs a large asset folder that is not bundled, so those three GIFs illustrate what the skill does.</p>
     </div>
   </section>
 </main>

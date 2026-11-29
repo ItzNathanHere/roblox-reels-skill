@@ -13,6 +13,12 @@ This repository bundles skills written by other people. Each keeps its own MIT l
 
 `skills/roblox-reels` is new work in this repository (MIT, see `LICENSE`). Its `scripts/short_qa.py` comes from `claude-animated-shorts` (MIT, (c) 2026 Mr omi), and `scripts/captions.py` is a new implementation of the rules described in the `captions` skill.
 
+## Preview GIFs
+The GIFs in `docs/skills/` are 4-second previews for the README and the site.
+- `cartoon-3d-short.gif` is cut from the "Cut the Rope" demo in https://github.com/fahniazz/claude-shorts-skills (MIT, (c) 2026 Fahni).
+- `claude-animated-shorts.gif` is an illustration drawn for this repository.
+- The other GIFs come from this repository's own renders or are drawn for this repository.
+
 ## Audio
 `skills/roblox-reels/assets/audio/` holds `numbers-bgm.mp3`, `in-this-town-huss.mp3` and `huss-huss-huss.mp3`. They are provided as supplied by the repository owner, with no license statement attached to the files. Confirm you have the right to use a track before publishing a video that contains it, or replace it with your own.
 

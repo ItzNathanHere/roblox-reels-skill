@@ -11,6 +11,48 @@ Claude skills that make vertical story reels in code: Roblox-style "In this town
 
 ## Skills
 
+<table>
+  <tr>
+    <td align="center" valign="top" width="25%">
+      <a href="skills/roblox-reels"><img src="docs/skills/roblox-reels.gif" width="150" alt="roblox-reels demo"></a><br>
+      <a href="skills/roblox-reels"><b><code>roblox-reels</code></b></a><br>
+      <sub>Hat Town, rendered by this skill</sub>
+    </td>
+    <td align="center" valign="top" width="25%">
+      <a href="skills/roblox-in-this-town"><img src="docs/skills/roblox-in-this-town.gif" width="150" alt="roblox-in-this-town demo"></a><br>
+      <a href="skills/roblox-in-this-town"><b><code>roblox-in-this-town</code></b></a><br>
+      <sub>The rule-story format it teaches (Hat Town)</sub>
+    </td>
+    <td align="center" valign="top" width="25%">
+      <a href="skills/cartoon-3d-short"><img src="docs/skills/cartoon-3d-short.gif" width="150" alt="cartoon-3d-short demo"></a><br>
+      <a href="skills/cartoon-3d-short"><b><code>cartoon-3d-short</code></b></a><br>
+      <sub>"Cut the Rope" by fahniazz, made with this skill</sub>
+    </td>
+    <td align="center" valign="top" width="25%">
+      <a href="skills/claude-animated-shorts"><img src="docs/skills/claude-animated-shorts.gif" width="150" alt="claude-animated-shorts demo"></a><br>
+      <a href="skills/claude-animated-shorts"><b><code>claude-animated-shorts</code></b></a><br>
+      <sub>Illustration of its <code>templates/bridge</code> pipeline</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="25%">
+      <a href="skills/captions"><img src="docs/skills/captions.gif" width="150" alt="captions demo"></a><br>
+      <a href="skills/captions"><b><code>captions</code></b></a><br>
+      <sub>The alpha caption layer from Hat Town</sub>
+    </td>
+    <td align="center" valign="top" width="25%">
+      <a href="skills/minecraft-shorts"><img src="docs/skills/minecraft-shorts.gif" width="150" alt="minecraft-shorts demo"></a><br>
+      <a href="skills/minecraft-shorts"><b><code>minecraft-shorts</code></b></a><br>
+      <sub>Illustration of the <code>SCRIPT.md</code> it writes</sub>
+    </td>
+    <td align="center" valign="top" width="25%">
+      <a href="skills/minecraft-story"><img src="docs/skills/minecraft-story.gif" width="150" alt="minecraft-story demo"></a><br>
+      <a href="skills/minecraft-story"><b><code>minecraft-story</code></b></a><br>
+      <sub>Illustration of its layout and shot check</sub>
+    </td>
+  </tr>
+</table>
+
 | Skill | What it does |
 |---|---|
 | [`roblox-reels`](skills/roblox-reels) | **Start here.** A 30-60 s narrated "In this town" reel with original blocky characters: script, local AI voice, word-synced shot plan, toon 3D world, stickers, music and sound effects, captions, QA and a reels page. Ships a full worked example and the audio assets. |
@@ -18,8 +60,10 @@ Claude skills that make vertical story reels in code: Roblox-style "In this town
 | [`cartoon-3d-short`](skills/cartoon-3d-short) | 55-70 s cartoon story shorts: 2D characters in a 3D world, with script formulas, acting presets, sound mix and QA agents. |
 | [`claude-animated-shorts`](skills/claude-animated-shorts) | The original bridge-short version of the cartoon 3D skill, with its full source template and measured look reports. |
 | [`captions`](skills/captions) | Word-synced captions as a separate green-screen or alpha clip, kept clear of the Shorts UI. |
-| [`minecraft-shorts`](skills/minecraft-shorts) | Minecraft short scripts with an in-game test list and a shot list. |
+| [`minecraft-shorts`](skills/minecraft-shorts) | Minecraft short scripts with an in-game test list and a shot list. Script only: you record and voice it. |
 | [`minecraft-story`](skills/minecraft-story) | 2:15 "In this world" Minecraft story videos, built code-first with sub-agents. |
+
+GIFs are 4 s, 270x480. The two Minecraft skills produce scripts and in-game takes rather than renders, and the <code>templates/bridge</code> render needs a large asset folder that is not bundled, so those three GIFs illustrate what the skill does.
 
 ## Install
 
