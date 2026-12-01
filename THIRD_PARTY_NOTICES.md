@@ -10,6 +10,7 @@ This repository bundles skills written by other people. Each keeps its own MIT l
 | `skills/captions` | https://github.com/fahniazz/claude-shorts-skills | MIT, (c) 2026 Fahni | license file copied into the folder |
 | `skills/minecraft-shorts` | https://github.com/fahniazz/claude-shorts-skills | MIT, (c) 2026 Fahni | license file copied into the folder |
 | `skills/minecraft-story` | https://github.com/fahniazz/claude-shorts-skills | MIT, (c) 2026 Fahni | license file copied into the folder |
+| `skills/growkaz-cutout-tales` | Grow With Kaz (supplied by the repository owner) | MIT, (c) 2026 Grow With Kaz | pycairo compatibility fix (`te()`), name tags size to their subtitle, new `render.py` (parallel encode, in-memory QC), `voice.py`, `mix.py`, faster-whisper option in `align.py`, `sfx.py` works with any shot module, SKILL.md rewritten |
 
 `skills/roblox-reels` is new work in this repository (MIT, see `LICENSE`). Its `scripts/short_qa.py` comes from `claude-animated-shorts` (MIT, (c) 2026 Mr omi), and `scripts/captions.py` is a new implementation of the rules described in the `captions` skill.
 
@@ -17,6 +18,7 @@ This repository bundles skills written by other people. Each keeps its own MIT l
 The GIFs in `docs/skills/` are 4-second previews for the README and the site.
 - `cartoon-3d-short.gif` is cut from the "Cut the Rope" demo in https://github.com/fahniazz/claude-shorts-skills (MIT, (c) 2026 Fahni).
 - `claude-animated-shorts.gif` is an illustration drawn for this repository.
+- `growkaz-cutout-tales.gif` is cut from that skill's own `examples/dustwater_western.py` render.
 - The other GIFs come from this repository's own renders or are drawn for this repository.
 
 ## Audio

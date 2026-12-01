@@ -1,7 +1,7 @@
 {
   "name": "roblox-reels",
-  "version": "1.0.0",
-  "description": "Skills for making vertical story reels in code: Roblox-style 'In this town' shorts, cartoon 3D shorts, word-synced captions and Minecraft shorts.",
+  "version": "1.1.0",
+  "description": "Skills for making vertical story reels in code: Roblox-style 'In this town' shorts, cartoon 3D shorts, 2D cutout story videos, word-synced captions and Minecraft shorts.",
   "author": { "name": "playlikemen", "url": "https://github.com/playlikemen" },
   "homepage": "https://github.com/playlikemen/roblox-reels-skill",
   "repository": "https://github.com/playlikemen/roblox-reels-skill",

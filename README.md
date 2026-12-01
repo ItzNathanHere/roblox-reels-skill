@@ -1,6 +1,6 @@
 # Roblox Reels
 
-Claude skills that make vertical story reels in code: Roblox-style "In this town, ..." shorts, cartoon 3D shorts, word-synced captions and Minecraft shorts. The picture is rendered with three.js inside [Remotion](https://www.remotion.dev/) on your own machine. No Roblox Studio and no AI video generator are needed for the main skill.
+Claude skills that make story videos in code: Roblox-style "In this town, ..." shorts, cartoon 3D shorts, 2D cutout story explainers, word-synced captions and Minecraft shorts. The picture is rendered with three.js inside [Remotion](https://www.remotion.dev/) on your own machine. No Roblox Studio and no AI video generator are needed for the main skill.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) [![Project page](https://img.shields.io/badge/demo-GitHub%20Pages-ffd21f)](https://playlikemen.github.io/roblox-reels-skill/) [![Release](https://img.shields.io/github/v/release/playlikemen/roblox-reels-skill)](https://github.com/playlikemen/roblox-reels-skill/releases/latest)
 
@@ -50,6 +50,11 @@ Claude skills that make vertical story reels in code: Roblox-style "In this town
       <a href="skills/minecraft-story"><b><code>minecraft-story</code></b></a><br>
       <sub>Illustration of its layout and shot check</sub>
     </td>
+    <td align="center" valign="top" width="25%">
+      <a href="skills/growkaz-cutout-tales"><img src="docs/skills/growkaz-cutout-tales.gif" width="150" alt="growkaz-cutout-tales demo"></a><br>
+      <a href="skills/growkaz-cutout-tales"><b><code>growkaz-cutout-tales</code></b></a><br>
+      <sub>"The Dustwater Gang" example, rendered by this skill</sub>
+    </td>
   </tr>
 </table>
 
@@ -62,8 +67,9 @@ Claude skills that make vertical story reels in code: Roblox-style "In this town
 | [`captions`](skills/captions) | Word-synced captions as a separate green-screen or alpha clip, kept clear of the Shorts UI. |
 | [`minecraft-shorts`](skills/minecraft-shorts) | Minecraft short scripts with an in-game test list and a shot list. Script only: you record and voice it. |
 | [`minecraft-story`](skills/minecraft-story) | 2:15 "In this world" Minecraft story videos, built code-first with sub-agents. |
+| [`growkaz-cutout-tales`](skills/growkaz-cutout-tales) | 2D cutout/puppet story videos ("What if you were born as...", westerns, life stories) drawn in Python + pycairo: character rigs, sets, pop-in tags, stamps and bubbles, local voice, auto sound effects and a ducked music bed. No GPU, no Node. |
 
-GIFs are 4 s, 270x480. The two Minecraft skills produce scripts and in-game takes rather than renders, and the <code>templates/bridge</code> render needs a large asset folder that is not bundled, so those three GIFs illustrate what the skill does.
+GIFs are 4 s, 270x480 (the cutout GIF is a vertical crop of a 16:9 video). The two Minecraft skills produce scripts and in-game takes rather than renders, and the <code>templates/bridge</code> render needs a large asset folder that is not bundled, so those three GIFs illustrate what the skill does.
 
 ## Install
 
@@ -128,6 +134,13 @@ Python packages for `roblox-reels`:
 
 ```bash
 pip install kokoro faster-whisper soundfile numpy scipy pillow
+```
+
+Python packages for `growkaz-cutout-tales` (no Node needed):
+
+```bash
+pip install pycairo numpy pillow                       # required
+pip install kokoro-onnx "misaki[en]" soundfile faster-whisper   # optional: local voice and word timing
 ```
 
 No GPU is needed. Rendering uses software GL.

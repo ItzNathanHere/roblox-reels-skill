@@ -6,8 +6,8 @@
     {
       "name": "roblox-reels",
       "source": "./",
-      "description": "Roblox-style 'In this town' story reels, cartoon 3D shorts, word-synced captions and Minecraft shorts, rendered with three.js inside Remotion.",
-      "version": "1.0.0",
+      "description": "Roblox-style 'In this town' story reels, cartoon 3D shorts, 2D cutout story videos, word-synced captions and Minecraft shorts, rendered with three.js inside Remotion.",
+      "version": "1.1.0",
       "license": "MIT",
       "category": "media"
     }
