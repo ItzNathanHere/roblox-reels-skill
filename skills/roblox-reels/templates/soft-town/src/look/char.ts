@@ -1,5 +1,6 @@
 // Classic blocky avatar (original designs): 2x2x1 torso, 1x2x1 limbs, rounded head, chunky hair, white-soled shoes,
-// soft drawn faces. Monster form: fur, horns, fangs, claws and glowing eyes swap in per character.
+// soft drawn faces painted onto the round head itself (a thin shell cut from the head's own front, not a flat card).
+// Monster form: fur, horns, fangs, claws and glowing eyes swap in per character.
 import * as THREE from "three";
 import { box, mat, rgeo, canvasTex } from "./mat";
 
@@ -9,8 +10,8 @@ export const faceTex = (skin: string, e: Expr, talk: boolean, blink: boolean, ey
   const k = `${skin}|${e}|${talk}|${blink}|${eyeGlow}`;
   if (faceCache.has(k)) return faceCache.get(k)!;
   const S = 256, ink = "#2a1d1a";
+  // features only, on a transparent canvas: the skin colour comes from the head underneath
   const t = canvasTex(S, S, (g) => {
-    g.fillStyle = skin; g.fillRect(0, 0, S, S);
     g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = ink; g.fillStyle = ink;
     const EY = 118, ex = [84, 172];
     const monster = e === "monster" || e === "monsterRoar";
@@ -57,6 +58,29 @@ export const faceTex = (skin: string, e: Expr, talk: boolean, blink: boolean, ey
     if (e === "scared") { g.fillStyle = "#8fd3ff"; g.beginPath(); g.moveTo(214, 54); g.quadraticCurveTo(230, 88, 214, 94); g.quadraticCurveTo(198, 88, 214, 54); g.fill(); }
   });
   faceCache.set(k, t); return t;
+};
+
+/** The front of the rounded head as its own thin shell: every triangle that faces forward, nudged out a hair along
+ *  its normal and given a straight-on (planar) UV, so the drawn face wraps over the head's curved edges like a decal. */
+const shellCache = new Map<THREE.BufferGeometry, THREE.BufferGeometry>();
+const faceShell = (head: THREE.BufferGeometry, size: number, cy: number) => {
+  if (shellCache.has(head)) return shellCache.get(head)!;
+  const src = head.index ? head.toNonIndexed() : head;
+  const P = src.getAttribute("position"), N = src.getAttribute("normal");
+  const pos: number[] = [], nor: number[] = [], uv: number[] = [];
+  for (let i = 0; i < P.count; i += 3) {
+    if (N.getZ(i) < 0.05 || N.getZ(i + 1) < 0.05 || N.getZ(i + 2) < 0.05) continue;
+    for (let j = i; j < i + 3; j++) {
+      const nx = N.getX(j), ny = N.getY(j), nz = N.getZ(j), x = P.getX(j), y = P.getY(j);
+      pos.push(x + nx * 0.004, y + ny * 0.004, P.getZ(j) + nz * 0.004); nor.push(nx, ny, nz);
+      uv.push(x / size + 0.5, (y - cy) / size + 0.5);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  shellCache.set(head, g); return g;
 };
 
 export type Look = {
@@ -116,10 +140,13 @@ export class Char {
     this.armR.add(this.prop); this.prop.position.set(0, -1.9, 0.3);
     this.head.position.set(0, 4.02, 0); this.hips.add(this.head);
     const sk = mat(L.skin, { rough: 0.6 });
-    this.faceMat = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.6 });
-    const hm = new THREE.Mesh(rgeo(1.3, 1.25, 1.2, 0.34), sk); hm.position.y = 0.66; hm.castShadow = true; this.head.add(hm);
+    this.faceMat = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.6, transparent: true, depthWrite: false,
+      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const hg = rgeo(1.3, 1.25, 1.2, 0.34);
+    const hm = new THREE.Mesh(hg, sk); hm.position.y = 0.66; hm.castShadow = true; this.head.add(hm);
     this.skinParts.push(hm);
-    const face = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 1.12), this.faceMat); face.position.set(0, 0.64, 0.603); this.head.add(face);
+    // face decal: same 1.12-unit drawing as before, centred 0.02 below the head's middle, following the curve
+    const face = new THREE.Mesh(faceShell(hg, 1.12, -0.02), this.faceMat); face.position.y = 0.66; face.renderOrder = 1; this.head.add(face);
     // hair
     const hs = L.hairStyle ?? "spiky", hc = L.hair;
     const hair = new THREE.Group(); this.head.add(hair); this.humanParts.push(hair);
