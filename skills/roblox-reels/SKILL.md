@@ -1,6 +1,6 @@
 ---
 name: roblox-reels
-description: Make a 30-60 s vertical (9:16) narrated "In this town, ..." story reel with original blocky characters, rendered in code with three.js inside Remotion - no Roblox Studio, no AI video generator. Covers the rule-story script, local AI voice, word-synced timing, toon 3D world, drawn faces, comic stickers, music and SFX mix, Shorts-safe captions (burned in plus a separate green-screen and alpha clip), frame-by-frame QA and a swipeable reels page. Use when the user asks for a Roblox-style story reel, an "In this town" short, a blocky storytime Short/Reel/TikTok, or says "use the roblox reels skill".
+description: Make a 1:30-2:15 vertical (9:16) narrated "In this town, ..." story reel with original blocky characters, rendered in code with three.js inside Remotion - no Roblox Studio, no AI video generator. Covers the rule-story script, local AI voice, word-synced timing, toon 3D world, drawn faces, comic stickers, music and SFX mix, Shorts-safe captions (burned in plus a separate green-screen and alpha clip), frame-by-frame QA and a swipeable reels page. Use when the user asks for a Roblox-style story reel, an "In this town" short, a blocky storytime Short/Reel/TikTok, or says "use the roblox reels skill".
 ---
 
 # Roblox-style story reels, rendered in code
@@ -14,6 +14,13 @@ One skill that joins three others in this repo:
 | `captions` | Word-synced captions kept clear of the Shorts UI, delivered burned in and as separate clips |
 
 Read those skills when you need depth on one area. This file is the short path from idea to finished file.
+
+## House rules for this channel (override the defaults below unless the user says otherwise)
+- **Voice:** Kokoro `af_heart` ("Heart", US female) for every reel.
+- **Length:** never under 1:00, never over 3:00. Aim for 1:30-2:15; it does not have to be exactly 2:00.
+  At 225-235 words a minute that is about 350-480 narration words, and roughly 90-130 shots at about 1 s each.
+- Long stories need a real middle: more of the town, a setback or rival, a bigger climax, and more than one place
+  (still revisited, not a new set per line).
 
 The characters are original blocky figures. Never use Roblox logos, other creators' avatars, faces, scripts or videos.
 
@@ -29,7 +36,7 @@ The characters are original blocky figures. Never use Roblox logos, other creato
    - a named friend, two or three tests that fail
    - the twist that explains a detail planted early
    - a last line that invites a comment
-   Write numbers as words. Aim for 110-150 words. Show the user the script and the planted details before building.
+   Write numbers as words. Aim for 350-480 words (see House rules). Show the user the script and the planted details before building.
 2. **Project.** Copy `templates/hat-town/` to a new folder and run `npm install`. It is a full working reel; change the story, keep the machinery.
 3. **Voice and word times.** `scripts/tts.py` (Kokoro, local) then `scripts/words.py` (faster-whisper, aligned to the script's own spelling). Target 3.5-3.8 words per second (210-225 wpm; `--speed 1.35`). The voice is the clock: every cut, pop and face change is anchored to a word with `W(line, word)` in `src/hat/story.ts`.
 4. **Shot plan** in `story.ts`. One shot per phrase of 2-5 words (mean shot about 1 s, none over 2 s except the opener), as measured on viral reels of this format in [references/direction.md](references/direction.md). Per shot: where the camera is, what it looks at, the field of view, and what changes on which word.
