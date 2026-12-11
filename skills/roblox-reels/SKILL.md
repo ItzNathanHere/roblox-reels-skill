@@ -1,6 +1,6 @@
 ---
 name: roblox-reels
-description: Make a 1:30-2:15 vertical (9:16) narrated "In this town, ..." story reel with original blocky characters, rendered in code with three.js inside Remotion - no Roblox Studio, no AI video generator. Covers the rule-story script, local AI voice, word-synced timing, toon 3D world, drawn faces, comic stickers, music and SFX mix, Shorts-safe captions (burned in plus a separate green-screen and alpha clip), frame-by-frame QA and a swipeable reels page. Use when the user asks for a Roblox-style story reel, an "In this town" short, a blocky storytime Short/Reel/TikTok, or says "use the roblox reels skill".
+description: Make a 1:30-2:15 vertical (9:16) narrated "In this town, ..." story reel with original blocky characters, rendered in code with three.js inside Remotion - no Roblox Studio, no AI video generator. Covers the rule-story script, local AI voice, word-synced timing, soft-lit 3D world (the channel's soft-town look), drawn faces, comic stickers, music and SFX mix, Shorts-safe captions (burned in plus a separate green-screen and alpha clip), frame-by-frame QA and a swipeable reels page. Use when the user asks for a Roblox-style story reel, an "In this town" short, a blocky storytime Short/Reel/TikTok, or says "use the roblox reels skill".
 ---
 
 # Roblox-style story reels, rendered in code
@@ -19,6 +19,10 @@ Read those skills when you need depth on one area. This file is the short path f
 - **Voice:** Kokoro `af_heart` ("Heart", US female) for every reel.
 - **Length:** never under 1:00, never over 3:00. Aim for 1:30-2:15; it does not have to be exactly 2:00.
   At 225-235 words a minute that is about 350-480 narration words, and roughly 90-130 shots at about 1 s each.
+- **Look:** the soft-town style for every reel: soft-lit 3D, no outlines, candy town, gentle bloom, one-word yellow
+  captions. World, cast, effects and render setup come from `templates/soft-town/src/look/`; the style guide and
+  reference stills are in [references/style.md](references/style.md). The toon/ink look described below is the old default.
+- **No recurring main character:** a fresh cast per reel. Treat the sets as an idea pool so reels don't repeat.
 - Long stories need a real middle: more of the town, a setback or rival, a bigger climax, and more than one place
   (still revisited, not a new set per line).
 
@@ -37,7 +41,7 @@ The characters are original blocky figures. Never use Roblox logos, other creato
    - the twist that explains a detail planted early
    - a last line that invites a comment
    Write numbers as words. Aim for 350-480 words (see House rules). Show the user the script and the planted details before building.
-2. **Project.** Copy `templates/hat-town/` to a new folder and run `npm install`. It is a full working reel; change the story, keep the machinery.
+2. **Project.** Copy `templates/hat-town/` to a new folder and run `npm install`. It is a full working reel; change the story, keep the machinery. Then swap in the soft-town look (`templates/soft-town/README.md`, "Making a reel with it").
 3. **Voice and word times.** `scripts/tts.py` (Kokoro, local) then `scripts/words.py` (faster-whisper, aligned to the script's own spelling). Target 3.5-3.8 words per second (210-225 wpm; `--speed 1.35`). The voice is the clock: every cut, pop and face change is anchored to a word with `W(line, word)` in `src/hat/story.ts`.
 4. **Shot plan** in `story.ts`. One shot per phrase of 2-5 words (mean shot about 1 s, none over 2 s except the opener), as measured on viral reels of this format in [references/direction.md](references/direction.md). Per shot: where the camera is, what it looks at, the field of view, and what changes on which word.
 5. **Stills before rendering.** `node stills.mjs out/stills/a_ 20,100,300 0.5` (in the project folder; it ships with the template), then `scripts/sheet.sh out/sheet.jpg out/stills/a_*.jpg`. Look at the sheet, fix everything in one pass, re-render only the frames you changed.
@@ -58,7 +62,8 @@ The characters are original blocky figures. Never use Roblox logos, other creato
 - **Hide the twist honestly or not at all.** If a prop would give the ending away, keep it out of frame or hide it until the reveal shot.
 
 ## Captions
-Two styles. One word at a time (`--max-words 1 --case lower --shout HUSS`) matches the fastest-cut reels; 2-3 words suits slower stories.
+House style (soft-town): one lowercase word, Montserrat Black, yellow with a thick black outline; the exact
+`captions.py` flags are in [references/style.md](references/style.md). Other styles: one word at a time (`--max-words 1 --case lower --shout HUSS`) matches the fastest-cut reels; 2-3 words suits slower stories.
 `scripts/captions.py words.json outdir --w 1440 --h 2560 --frames 1260 --keys "LIE,BLOCK" --keep "clock tower"`
 - 2-3 words, uppercase, white with a black outline and a hard shadow, key words in yellow.
 - Middle of the capitals at 71.5 % of the height, size 3.2 % of the height.

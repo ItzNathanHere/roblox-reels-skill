@@ -13,7 +13,10 @@ ap.add_argument('--y', type=float, default=0.715); ap.add_argument('--size', typ
 ap.add_argument('--max-width', type=float, default=0.68); ap.add_argument('--max-words', type=int, default=3)
 ap.add_argument('--gap', type=float, default=0.30); ap.add_argument('--hold', type=float, default=0.25)
 ap.add_argument('--font', default='/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf')
-ap.add_argument('--key-color', default='FFD21F'); ap.add_argument('--keys', default='')
+ap.add_argument('--key-color', default='FFD21F'); ap.add_argument('--fill', default='FFFFFF')  # soft-town look: FFEE2E
+ap.add_argument('--stroke-k', type=float, default=0.13)  # outline width as a share of the font size; soft-town: 0.2
+ap.add_argument('--variation', default='')  # named instance of a variable font, e.g. Black for Montserrat.ttf
+ap.add_argument('--keys', default='')
 ap.add_argument('--keep', action='append', default=[])
 ap.add_argument('--case', choices=['upper', 'lower'], default='upper')  # lower = one-word style from references/direction.md
 ap.add_argument('--shout', default='')  # words always UPPERCASE with '!' kept (the refrain), comma-separated
@@ -22,8 +25,12 @@ W, H = a.w, a.h
 words = json.load(open(a.words))
 KEYS = set(k.strip().upper() for k in a.keys.split(',') if k.strip())
 GLUE = {'the', 'a', 'an', 'of', 'to', 'at', 'my', 'your', 'his', 'her', 'is', 'and', 'with', 'for', 'one', 'that', 'has', 'i', 'so', 'then', 'just', 'way', 'their', 'your', 'you'}
-font = ImageFont.truetype(a.font, round(a.size * H))
-stroke = max(2, round(a.size * H * 0.13)); shadow = max(2, round(a.size * H * 0.09))
+def load_font(px):
+    f = ImageFont.truetype(a.font, px)
+    if a.variation: f.set_variation_by_name(a.variation)
+    return f
+font = load_font(round(a.size * H))
+stroke = max(2, round(a.size * H * a.stroke_k)); shadow = max(2, round(a.size * H * 0.09))
 SHOUT = set(k.strip().upper() for k in a.shout.split(',') if k.strip())
 def clean(s):
     s = re.sub(r'["“”]', '', s)
@@ -79,7 +86,7 @@ for n, c in enumerate(chunks):
 def draw(cap, scale):
     img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     toks = cap['text'].split()
-    big = font if scale == 1 else ImageFont.truetype(a.font, max(4, round(a.size * H * scale)))
+    big = font if scale == 1 else load_font(max(4, round(a.size * H * scale)))
     st = max(1, round(stroke * scale)); sh = max(1, round(shadow * scale))
     sp = big.getlength(' ')
     widths = [big.getlength(t) for t in toks]
@@ -95,7 +102,7 @@ def draw(cap, scale):
             if pass_ == 'shadow':
                 d.text((xx + sh, top + sh), t, font=big, fill=(0, 0, 0, 255), stroke_width=st, stroke_fill=(0, 0, 0, 255))
             else:
-                col = tuple(int(a.key_color[i:i + 2], 16) for i in (0, 2, 4)) + (255,) if key else (255, 255, 255, 255)
+                col = tuple(int(a.key_color[i:i + 2], 16) for i in (0, 2, 4)) + (255,) if key else tuple(int(a.fill[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
                 d.text((xx, top), t, font=big, fill=col, stroke_width=st, stroke_fill=(0, 0, 0, 255))
             xx += wdt + sp
     return img
