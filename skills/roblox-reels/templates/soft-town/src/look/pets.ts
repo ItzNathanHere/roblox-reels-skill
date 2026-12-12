@@ -80,3 +80,7 @@ export class Pet {
   }
 }
 export const PET_KINDS: PetKind[] = ["dog", "cat", "duck", "hamster", "frog", "pig"];
+
+/** The channel mascot: the narrator's pet in every reel (house rule). The human hero is new each reel; the duck recurs. */
+export const MASCOT = { kind: "duck" as PetKind, color: "#ffe14a", accent: "#ff9f1a" };
+export const makeMascot = (scale = 1) => new Pet(MASCOT.kind, { color: MASCOT.color, accent: MASCOT.accent, scale });

@@ -35,7 +35,8 @@ Read those skills when you need depth on one area. This file is the short path f
 - **Picture QA before any render:** shot lint, Proportions, Lineup and Turnaround, in that order
   ([references/qa.md](references/qa.md)). No `FAIL` lines; fix or explain every `WARN`. When the user spots a new
   picture bug, add it to the bug log there with a check that catches it.
-- **No recurring main character:** a fresh cast per reel. Treat the sets as an idea pool so reels don't repeat.
+- **No recurring main character, one recurring pet:** a fresh human cast per reel, but the narrator's pet is always
+  the channel mascot, the yellow duck (`makeMascot()` in `look/pets.ts`), in beat 6 of the formula and the payoff. Treat the sets as an idea pool so reels don't repeat.
 - **Cast from the character kit:** build townsfolk with `role(name, seed)` (26 archetypes: richest man, scariest cop,
   grandma, narrator, little brother...), stage them with `act()` (40 gestures and reactions) and the 26 faces, and use
   a new seed per reel. Guide and check sheets: [references/cast.md](references/cast.md).
