@@ -109,6 +109,10 @@ const shirtTex = (shirt: string, logo: string, lc: string) => {
 export class Char {
   root = new THREE.Group(); hips = new THREE.Group(); head = new THREE.Group();
   armL = new THREE.Group(); armR = new THREE.Group(); legL = new THREE.Group(); legR = new THREE.Group();
+  /** dance joints (rig v2): waist, elbows, wrists, knees. All start at rest, so old stories that only swing
+   *  armL/armR/legL/legR from the shoulder and hip look exactly as before. Pose them with setPose() (look/dance.ts). */
+  chest = new THREE.Group(); foreL = new THREE.Group(); foreR = new THREE.Group(); handL = new THREE.Group(); handR = new THREE.Group();
+  shinL = new THREE.Group(); shinR = new THREE.Group();
   prop = new THREE.Group(); humanParts: THREE.Object3D[] = []; monsterParts: THREE.Object3D[] = [];
   faceMat: THREE.MeshStandardMaterial; look: Look; isMonster = false;
   furParts: THREE.Mesh[] = []; skinParts: THREE.Mesh[] = [];
@@ -118,29 +122,41 @@ export class Char {
     this.look = look; const L = look; Object.defineProperty(this.root.userData, "char", { value: this, enumerable: false }); // hidden from clone()'s JSON copy
     this.root.add(this.hips);
     const furM = mat(L.fur ?? "#5b4a6e", { rough: 0.95 });
-    for (const [g, x] of [[this.legL, -0.5], [this.legR, 0.5]] as const) {
+    // waist joint: everything above the belt hangs off the chest, pivoting at the belt line (y 2.1)
+    const W = 2.1; this.chest.position.y = W; this.hips.add(this.chest);
+    for (const [g, sh, x] of [[this.legL, this.shinL, -0.5], [this.legR, this.shinR, 0.5]] as const) {
       g.position.set(x, 2, 0); this.hips.add(g);
-      box(g, 0.98, 1.7, 1, L.pants, 0, -0.85, 0, 0.08);
-      box(g, 1.0, 0.3, 1.04, L.shoes ?? "#f4f4f4", 0, -1.85, 0.02, 0.08);
-      box(g, 1.02, 0.08, 1.06, "#d94a3a", 0, -1.68, 0.02, 0.02);
+      // thigh (hip to knee) + a rounded knee so a bent leg has no gap, then the shin with the shoe
+      box(g, 0.98, 1.0, 1, L.pants, 0, -0.5, 0, 0.08);
+      const kn = new THREE.Mesh(new THREE.SphereGeometry(0.49, 18, 12), mat(L.pants)); kn.position.y = -0.92; kn.castShadow = true; g.add(kn);
+      sh.position.y = -0.92; g.add(sh);
+      box(sh, 0.98, 0.84, 1, L.pants, 0, -0.38, 0, 0.08);
+      box(sh, 1.0, 0.3, 1.04, L.shoes ?? "#f4f4f4", 0, -0.93, 0.02, 0.08);
+      box(sh, 1.02, 0.08, 1.06, "#d94a3a", 0, -0.76, 0.02, 0.02);
     }
     const sm = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.8 }); sm.map = shirtTex(L.shirt, L.logo ?? "none", L.logoColor ?? "#ffd23a");
     const sideM = mat(L.shirt);
-    const torso = new THREE.Mesh(rgeo(2, 2, 1, 0.08), sideM); torso.position.y = 3; torso.castShadow = torso.receiveShadow = true; this.hips.add(torso);
-    const front = new THREE.Mesh(new THREE.PlaneGeometry(1.86, 1.86), sm); front.position.set(0, 3, 0.505); this.hips.add(front);
-    box(this.hips, 2.02, 0.14, 1.02, "#3a2a22", 0, 2.06, 0, 0.03); // belt
-    if (L.apron) box(this.hips, 1.5, 1.6, 0.06, L.apron, 0, 2.6, 0.53, 0.02);
-    for (const [g, x] of [[this.armL, -1.5], [this.armR, 1.5]] as const) {
-      g.position.set(x, 3.9, 0); this.hips.add(g);
-      box(g, 0.98, 1.3, 1, L.shirt, 0, -0.55, 0, 0.08);
-      this.skinParts.push(box(g, 0.96, 0.75, 0.98, L.skin, 0, -1.55, 0, 0.12));
+    const torso = new THREE.Mesh(rgeo(2, 2, 1, 0.08), sideM); torso.position.y = 3 - W; torso.castShadow = torso.receiveShadow = true; this.chest.add(torso);
+    const front = new THREE.Mesh(new THREE.PlaneGeometry(1.86, 1.86), sm); front.position.set(0, 3 - W, 0.505); this.chest.add(front);
+    box(this.hips, 2.02, 0.14, 1.02, "#3a2a22", 0, 2.06, 0, 0.03); // belt (stays on the hips, covers the waist seam)
+    box(this.hips, 1.96, 0.3, 0.96, L.pants, 0, 2.0, 0, 0.06); // pelvis block under the belt, so a twisted waist shows no gap
+    if (L.apron) box(this.chest, 1.5, 1.6, 0.06, L.apron, 0, 2.6 - W, 0.53, 0.02);
+    for (const [g, fo, hd, x] of [[this.armL, this.foreL, this.handL, -1.5], [this.armR, this.foreR, this.handR, 1.5]] as const) {
+      g.position.set(x, 3.9 - W, 0); this.chest.add(g);
+      // upper arm (shoulder to elbow) + rounded elbow, forearm sleeve, wrist joint, hand
+      box(g, 0.98, 1.05, 1, L.shirt, 0, -0.5, 0, 0.08);
+      const el = new THREE.Mesh(new THREE.SphereGeometry(0.48, 18, 12), sideM); el.position.y = -0.98; el.castShadow = true; g.add(el);
+      fo.position.y = -0.98; g.add(fo);
+      box(fo, 0.97, 0.36, 0.99, L.shirt, 0, -0.1, 0, 0.08);
+      hd.position.y = -0.2; fo.add(hd);
+      this.skinParts.push(box(hd, 0.96, 0.75, 0.98, L.skin, 0, -0.37, 0, 0.12));
       // monster claws
-      const cl = new THREE.Group(); g.add(cl); cl.userData.claw = true;
-      for (let i = 0; i < 3; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.45, 6), mat("#f6f0dc", { rough: 0.4 })); c.position.set(-0.3 + i * 0.3, -2.05, 0.3); c.rotation.x = Math.PI; cl.add(c); }
+      const cl = new THREE.Group(); hd.add(cl); cl.userData.claw = true;
+      for (let i = 0; i < 3; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.45, 6), mat("#f6f0dc", { rough: 0.4 })); c.position.set(-0.3 + i * 0.3, -0.87, 0.3); c.rotation.x = Math.PI; cl.add(c); }
       this.monsterParts.push(cl);
     }
-    this.armR.add(this.prop); this.prop.position.set(0, -1.9, 0.3);
-    this.head.position.set(0, 4.02, 0); this.hips.add(this.head);
+    this.handR.add(this.prop); this.prop.position.set(0, -0.72, 0.3);
+    this.head.position.set(0, 4.02 - W, 0); this.chest.add(this.head);
     const sk = mat(L.skin, { rough: 0.6 });
     this.faceMat = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.6, transparent: true, depthWrite: false,
       polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
@@ -172,11 +188,14 @@ export class Char {
       const ear = box(mh, 0.32, 0.55, 0.16, L.fur ?? "#5b4a6e", 0.62 * s, 1.35, -0.1, 0.06); ear.rotation.z = -0.5 * s;
     }
     // shaggy fur tufts on the shoulders/back
-    const tuft = new THREE.Group(); this.hips.add(tuft); this.monsterParts.push(tuft);
+    const tuft = new THREE.Group(); tuft.position.y = -W; this.chest.add(tuft); this.monsterParts.push(tuft);
     for (let i = 0; i < 7; i++) { const t = new THREE.Mesh(new THREE.IcosahedronGeometry(0.45 + (i % 3) * 0.1, 0), furM); t.position.set(-1 + (i % 4) * 0.66, 3.9 + (i % 2) * 0.15, -0.35 - (i > 3 ? 0.2 : 0)); t.castShadow = true; tuft.add(t); }
     this.monsterParts.forEach((o) => (o.visible = false));
     if (L.tall) this.root.scale.setScalar(L.tall);
   }
+  /** hide everything but the head (turnaround sheets) */
+  onlyHead() { this.root.traverse((o) => { if ((o as THREE.Mesh).isMesh && !this.isHeadPart(o)) o.visible = false; }); }
+  private isHeadPart(o: THREE.Object3D) { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (p === this.head) return true; return false; }
   setMonster(on: boolean) {
     if (this.isMonster === on) return; this.isMonster = on;
     this.monsterParts.forEach((o) => (o.visible = on)); this.humanParts.forEach((o) => (o.visible = !on || !this.look.fur));
