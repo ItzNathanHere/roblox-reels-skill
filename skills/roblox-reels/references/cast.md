@@ -136,3 +136,17 @@ one act into the next over 0.2-0.3 s.
 - `COMP=CastDemo node stills.mjs out/demo_ 0,1,2 0.5`: a street scene of roles acting, in the reel's look.
 
 A story still uses its own Turnaround (`makeTurnaround`) with its real cast, as in references/qa.md.
+
+## Formula props (references/formula.md)
+
+- `look/pile.ts`: `new Pile({ kind, radius, height, count, seed })`, kinds key, straw, potato, coin, apple, box, sock
+  or `custom` with your own geometry. `setSize(1)` is the full mountain; shrink it through the whole-town attempt
+  (`setSize(0, true)` leaves the single last item). Thousands of instanced items over a solid core: cheap to render.
+- `look/cards.tsx`: `<TitleCard text="1 WEEK LATER" from={f} />` for time jumps and `<NumberPop value={5000000} from={f} />`
+  for counts. HTML overlays above the caption band; they use the story's Montserrat.
+- `look/pets.ts`: `new Pet(kind, { color })`, kinds dog, cat, duck, hamster, frog, pig; `pet.update(t, face, hop)` wags,
+  hops and blinks. The face wraps the rounded head like the cast's. Never copy another creator's pet.
+- Running cast: `castFor(names, reelSeed, recurring)` keeps the roles in `recurring` (and `SERIES.recurring`) on one fixed
+  look across reels and re-rolls the rest. Empty list = a fresh cast every reel.
+- Check: `COMP=FormulaSheet node stills.mjs out/formula_ 0,1,2,18 0.5` (each pile at full, half and last-one size with a
+  number pop and a title card; frame 18 = every pet).

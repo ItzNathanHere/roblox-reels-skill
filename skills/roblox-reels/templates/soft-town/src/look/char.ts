@@ -146,7 +146,7 @@ export const faceTex = (skin: string, e: Expr, talk: boolean, blink: boolean, ey
 /** The front of the rounded head as its own thin shell: every triangle that faces forward, nudged out a hair along
  *  its normal and given a straight-on (planar) UV, so the drawn face wraps over the head's curved edges like a decal. */
 const shellCache = new Map<THREE.BufferGeometry, THREE.BufferGeometry>();
-const faceShell = (head: THREE.BufferGeometry, size: number, cy: number) => {
+export const faceShell = (head: THREE.BufferGeometry, size: number, cy: number) => {
   if (shellCache.has(head)) return shellCache.get(head)!;
   const src = head.index ? head.toNonIndexed() : head;
   const P = src.getAttribute("position"), N = src.getAttribute("normal");

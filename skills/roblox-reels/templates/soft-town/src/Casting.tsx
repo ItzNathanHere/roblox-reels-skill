@@ -133,3 +133,40 @@ export const CastDemo: React.FC = () => (
     <ThreeCanvas width={1080} height={1920} shadows gl={{ antialias: true, preserveDrawingBuffer: true }} camera={{ fov: 40, near: 0.2, far: 3000 }}><DemoInner /></ThreeCanvas>
   </AbsoluteFill>
 );
+
+// --- formula props: the pile at full / half / last-one size, every pet, a title card and a number pop -------------
+import { Pile, PileKind } from "./look/pile";
+import { Pet, PET_KINDS } from "./look/pets";
+import { TitleCard, NumberPop } from "./look/cards";
+import { loadFont } from "@remotion/fonts";
+import { staticFile } from "remotion";
+loadFont({ family: "Montserrat", url: staticFile("Montserrat.ttf"), weight: "100 900" });
+const PILES: PileKind[] = ["key", "straw", "potato", "coin", "apple", "sock"];
+export const FORMULA_TOTAL = PILES.length * 3 + 1;
+const FormulaInner: React.FC = () => {
+  const f = useCurrentFrame(); const { camera, scene } = useThree(); useSoftLook();
+  const kind = PILES[Math.floor(f / 3) % PILES.length], stage = f % 3, petsFrame = f === FORMULA_TOTAL - 1;
+  const s = useMemo(() => {
+    const w = new World(); const at = new THREE.Vector3(-60, 0, 0);
+    if (!petsFrame) {
+      const p = new Pile({ kind, radius: 9, height: 10, count: 8000, seed: 2 }); p.g.position.set(at.x - 8, 0, -4); p.setSize([1, 0.45, 0][stage], true); w.root.add(p.g);
+      const r = role("narrator", 4), c = new Char(r.look); c.root.scale.setScalar(r.scale); act(c, stage === 2 ? "shocked" : "point", 1.2, { x: at.x + 2, y: 0.02, z: 3.5, ry: Math.PI * 0.75 }); c.root.scale.setScalar(r.scale); w.root.add(c.root);
+    } else PET_KINDS.forEach((k, i) => { const p = new Pet(k); p.update(0.4 + i, i % 2 ? "happy" : "neutral"); p.root.position.set(at.x + (i < 3 ? 2 : -1.5), 0.02, ((i % 3) - 1) * 2.4 + (i < 3 ? -0.6 : 0.6)); p.root.rotation.y = Math.PI / 2; w.root.add(p.root); });
+    return w;
+  }, [f]);
+  if (scene.fog) (scene.fog as THREE.Fog).color.set("#cfe2f6");
+  const cam = camera as THREE.PerspectiveCamera;
+  if (petsFrame) { cam.position.set(-60 + 14, 4.4, 0); cam.fov = 50; cam.updateProjectionMatrix(); cam.lookAt(-60, 1.0, 0); }
+  else { cam.position.set(-60 + 22, 6, 9); cam.fov = 50; cam.updateProjectionMatrix(); cam.lookAt(-66, 4.5, -2); }
+  return <primitive object={s.root} dispose={null} />;
+};
+export const FormulaSheet: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ background: "#cfe7ff" }}>
+      <ThreeCanvas width={1080} height={1920} shadows gl={{ antialias: true, preserveDrawingBuffer: true }} camera={{ fov: 40, near: 0.2, far: 3000 }}><FormulaInner /></ThreeCanvas>
+      {f % 3 === 0 && f < FORMULA_TOTAL - 1 && <NumberPop value={5000000} from={f - 20} y={0.18} />}
+      {f % 3 === 1 && <TitleCard text="1 WEEK LATER" from={f - 12} />}
+    </AbsoluteFill>
+  );
+};
