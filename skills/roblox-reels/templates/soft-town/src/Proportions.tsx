@@ -18,7 +18,7 @@ import { useSoftLook, setBloom } from "./look/post";
 export const PROP_TOTAL = 4;
 type V = [number, number, number];
 
-class Director {
+export class Director {
   w = new Town.World();
   constructor() {
     const chk = (Town as any).checkScale;
@@ -52,16 +52,16 @@ class Director {
       const a = L(0.6, 4.6, zf + 17), b = L(0, 4.4, zf); p = [a.x, a.y, a.z]; l = [b.x, b.y, b.z]; fov = 50;
     } else if (f === 1) {
       this.open(h, 0.35);
-      put(C.hero, L(2.6, 0.4, zf + 2.4), 0.4); put(C.milo, L(-3.6, 0, zf + 6.6), 0.6);
+      put(C.hero, L(2.6, 0.08, zf + 2.4), 0.4); put(C.milo, L(-3.6, 0, zf + 6.6), 0.6);
       const a = L(9, 3.6, zf + 13), b = L(-1, 4.6, zf + 1); p = [a.x, a.y, a.z]; l = [b.x, b.y, b.z]; fov = 50;
     } else if (f === 2) {
       this.open(h, 0);
-      put(C.baker, new THREE.Vector3(-16, 0.3, -7.6), Math.PI / 2); put(C.mailman, new THREE.Vector3(-6, 0.3, -7.2), -Math.PI / 2);
+      put(C.baker, new THREE.Vector3(-16, 0.3, -7.6), -Math.PI / 2 + 0.3); put(C.mailman, new THREE.Vector3(-6, 0.3, -7.2), -Math.PI / 2);
       put(C.hero, new THREE.Vector3(-1, 0.3, -8.0), -Math.PI / 2 - 0.4);
       p = [-34, 5.2, -2.0]; l = [0, 5.0, -9.5]; fov = 52;
     } else {
       this.open(h, 0);
-      const hp = L(3.6, 0.4, zf + 2.6); put(C.hero, hp, 0.1); C.hero.setFace("worried");
+      const hp = L(3.6, 0.08, zf + 2.6); put(C.hero, hp, 0.1); C.hero.setFace("worried");
       const a = L(5.6, 4.9, zf + 10.4), b = L(3.6, 4.4, zf + 1.6); p = [a.x, a.y, a.z]; l = [b.x, b.y, b.z]; fov = 48;
     }
     cam.position.set(...p); cam.fov = fov; cam.near = 0.2; cam.far = 3000; cam.updateProjectionMatrix(); cam.lookAt(...l);
