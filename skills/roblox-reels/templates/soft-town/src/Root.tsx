@@ -8,6 +8,8 @@ import { makeLint } from "./Lint";
 import { RigPoses, RIG_TOTAL } from "./RigPoses";
 import { DanceSheet, SHEET_TOTAL } from "./DanceSheet";
 import { DanceTest, DANCE_TOTAL } from "./DanceTest";
+import { CastSheet, FaceSheet, ActSheet, CastTurnaround, CastDemo, CAST_TOTAL, ACT_TOTAL } from "./Casting";
+import { ROLES } from "./look/cast";
 
 // the template lints its own Proportions stills; a story registers makeLint({ make: () => new Director(), ... })
 const PropLint = makeLint({ make: () => new PropDirector(), total: PROP_TOTAL, shotOf: (f) => f, shotName: (f) => ["doorway", "porch", "street", "night"][f] });
@@ -21,6 +23,11 @@ export const Root: React.FC = () => (
     <Composition id="DanceSheet" component={DanceSheet} durationInFrames={SHEET_TOTAL} fps={30} width={1080} height={1920} />
     <Composition id="RigPoses" component={RigPoses} durationInFrames={RIG_TOTAL} fps={30} width={1080} height={1920} />
     <Composition id="DanceTest" component={DanceTest} durationInFrames={DANCE_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="CastSheet" component={CastSheet} durationInFrames={CAST_TOTAL} fps={30} width={1920} height={1080} />
+    <Composition id="FaceSheet" component={FaceSheet} durationInFrames={2} fps={30} width={1920} height={1080} />
+    <Composition id="ActSheet" component={ActSheet} durationInFrames={ACT_TOTAL} fps={30} width={1920} height={1080} />
+    <Composition id="CastTurnaround" component={CastTurnaround.Comp} durationInFrames={ROLES.length} fps={30} width={1080} height={1920} />
+    <Composition id="CastDemo" component={CastDemo} durationInFrames={3} fps={30} width={1080} height={1920} />
     <Composition id="Lint" component={PropLint} durationInFrames={1} fps={30} width={1080} height={1920} />
   </>
 );

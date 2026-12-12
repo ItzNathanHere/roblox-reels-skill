@@ -32,6 +32,10 @@ Read those skills when you need depth on one area. This file is the short path f
   ([references/qa.md](references/qa.md)). No `FAIL` lines; fix or explain every `WARN`. When the user spots a new
   picture bug, add it to the bug log there with a check that catches it.
 - **No recurring main character:** a fresh cast per reel. Treat the sets as an idea pool so reels don't repeat.
+- **Cast from the character kit:** build townsfolk with `role(name, seed)` (26 archetypes: richest man, scariest cop,
+  grandma, narrator, little brother...), stage them with `act()` (40 gestures and reactions) and the 26 faces, and use
+  a new seed per reel. Guide and check sheets: [references/cast.md](references/cast.md).
+- **Dance reels:** see [references/dance.md](references/dance.md) (TikTok cut only, real song snippets).
 - Long stories need a real middle: more of the town, a setback or rival, a bigger climax, and more than one place
   (still revisited, not a new set per line).
 
@@ -91,3 +95,5 @@ House style (soft-town): one lowercase word, Montserrat Black, yellow with a thi
 
 ## Deliver
 `out/final/captioned.mp4` (ready to post), `out/final/clean.mp4`, the caption clips, `audio/cues.md` and the QA report. Tell the user what you did not check.
+Also give posting copy with every reel: 2-3 TikTok descriptions in the format `In this town… <hook>!?<emoji>` and 4-6
+hashtags (`#roblox #inthistown #robloxstory #fyp` plus one or two about the story).
