@@ -2,6 +2,7 @@
 // mountains, puffy clouds; the town-hall square with its clock tower; the forest at the east end of the road.
 // One World, switched between day and night.
 import * as THREE from "three";
+import { registerProp, measureProps } from "./registry";
 import { box, mat, canvasTex, rng, glow, rgeo } from "./mat";
 import { Char, Look } from "./char";
 
@@ -61,7 +62,7 @@ type HouseOpts = { x: number; z: number; face: number; w: number; h: number; wal
 /** door: the hinge (rotate .rotation.y negative to swing it open); front: local z of the front wall; winX/sillY: ground-floor
  *  window centre offsets and the top of their sills (local), for props on a window ledge. */
 export type House = { g: THREE.Group; door: THREE.Object3D; doorWorld: THREE.Vector3; lock: THREE.Mesh; front: number; doorW: number; doorH: number;
-  winX: number; sillY: number; opening: THREE.Mesh; setOpen: (a: number) => void };
+  winX: number; sillY: number; opening: THREE.Mesh; setOpen: (a: number) => void; w: number; d: number };
 
 export class World {
   root = new THREE.Group();
@@ -150,12 +151,12 @@ export class World {
     box(g, DW + 1.4, P, 1.8, "#dcd6cc", 0, P / 2, zf + 0.9, 0.05); // step
     const doorWorld = new THREE.Vector3(); g.updateMatrixWorld(true); g.localToWorld(doorWorld.set(0, P, zf));
     const setOpen = (a: number) => { door.rotation.y = -1.6 * a; };
-    const h: House = { g, door, doorWorld, lock, front: zf, doorW: DW, doorH: DH, winX: wx, sillY: P + S_.win.sill - 0.17, opening, setOpen };
-    this.houses.push(h); return h;
+    const h: House = { g, door, doorWorld, lock, front: zf, doorW: DW, doorH: DH, winX: wx, sillY: P + S_.win.sill - 0.17, opening, setOpen, w: W, d: D };
+    Object.defineProperty(g.userData, "house", { value: h, enumerable: false }); this.houses.push(h); return h;
   }
   /** picket fence from x0 to x1, with a gap (gate opening) at each x in gaps, gapW wide */
   fence(x0: number, x1: number, z: number, gaps: number[] = [], gapW = 6.2) {
-    const g = new THREE.Group(); this.root.add(g); const F = S_.fence;
+    const g = registerProp(new THREE.Group(), "fence", "picket fence"); this.root.add(g); const F = S_.fence;
     const runs: [number, number][] = []; let a = x0;
     for (const c of [...gaps].sort((p, q) => p - q)) { if (c - gapW / 2 > a) runs.push([a, c - gapW / 2]); a = c + gapW / 2; }
     if (a < x1) runs.push([a, x1]);
@@ -166,10 +167,11 @@ export class World {
     }
   }
   tree(x: number, z: number, s = S_.tree, dark = false) {
-    box(this.root, 0.7 * s, 3 * s, 0.7 * s, "#8a5a36", x, 1.5 * s, z, 0.1);
+    const t = registerProp(new THREE.Group(), "tree", s === S_.tree ? "street tree" : "big tree"); this.root.add(t);
+    box(t, 0.7 * s, 3 * s, 0.7 * s, "#8a5a36", x, 1.5 * s, z, 0.1);
     const m = mat(dark ? "#2f6b3a" : "#4cae4a", { flat: true, rough: 0.9 });
-    const a = new THREE.Mesh(new THREE.IcosahedronGeometry(2.4 * s, 0), m); a.position.set(x, 4.4 * s, z); a.castShadow = true; a.rotation.set(x, z, 0); this.root.add(a);
-    const b = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6 * s, 0), m); b.position.set(x + 0.6 * s, 5.8 * s, z - 0.3 * s); b.castShadow = true; this.root.add(b);
+    const a = new THREE.Mesh(new THREE.IcosahedronGeometry(2.4 * s, 0), m); a.position.set(x, 4.4 * s, z); a.castShadow = true; a.rotation.set(x, z, 0); t.add(a);
+    const b = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6 * s, 0), m); b.position.set(x + 0.6 * s, 5.8 * s, z - 0.3 * s); b.castShadow = true; t.add(b);
   }
   pine(x: number, z: number, s = 1) {
     box(this.root, 0.6 * s, 2 * s, 0.6 * s, "#6b4426", x, 1 * s, z, 0.05);
@@ -177,17 +179,17 @@ export class World {
     for (let i = 0; i < 3; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry((2.6 - i * 0.6) * s, 3 * s, 6), m); c.position.set(x, (2.8 + i * 1.6) * s, z); c.castShadow = true; this.root.add(c); }
   }
   lamp(x: number, z: number, side: number) {
-    const L = S_.lamp, k = L / 7;
-    box(this.root, 0.7, 0.6, 0.7, "#2f3540", x, 0.3, z, 0.1);
-    box(this.root, 0.4, L, 0.4, "#2f3540", x, L / 2, z, 0.1);
-    box(this.root, 0.32, 0.32, 2.0 * k, "#2f3540", x, L, z - side * 0.9 * k, 0.06);
-    box(this.root, 1.5, 0.45, 1.1, "#2f3540", x, L - 0.2, z - side * 1.8 * k, 0.1);
-    const bulb = box(this.root, 1.1, 0.14, 0.75, mat("#fff4cf", { emissive: 1.2 }), x, L - 0.45, z - side * 1.8 * k, 0.04);
-    const gl = glow(this.root, "#ffd98a", 6.5, x, L - 0.8, z - side * 1.8 * k, 0.7); gl.visible = false; this.lampGlows.push(gl);
+    const L = S_.lamp, k = L / 7, R = registerProp(new THREE.Group(), "lamp", "street lamp"); this.root.add(R);
+    box(R, 0.7, 0.6, 0.7, "#2f3540", x, 0.3, z, 0.1);
+    box(R, 0.4, L, 0.4, "#2f3540", x, L / 2, z, 0.1);
+    box(R, 0.32, 0.32, 2.0 * k, "#2f3540", x, L, z - side * 0.9 * k, 0.06);
+    box(R, 1.5, 0.45, 1.1, "#2f3540", x, L - 0.2, z - side * 1.8 * k, 0.1);
+    const bulb = box(R, 1.1, 0.14, 0.75, mat("#fff4cf", { emissive: 1.2 }), x, L - 0.45, z - side * 1.8 * k, 0.04);
+    const gl = glow(R, "#ffd98a", 6.5, x, L - 0.8, z - side * 1.8 * k, 0.7); gl.visible = false; this.lampGlows.push(gl);
     return bulb;
   }
   car(x: number, z: number, color: string, ry = 0) {
-    const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; g.scale.setScalar(S_.car); this.root.add(g);
+    const g = registerProp(new THREE.Group(), "car", "car"); g.position.set(x, 0, z); g.rotation.y = ry; g.scale.setScalar(S_.car); this.root.add(g);
     box(g, 5, 1.4, 2.4, color, 0, 1.2, 0, 0.3); box(g, 2.8, 1.1, 2.2, "#a9e3f2", -0.3, 2.35, 0, 0.25);
     for (const [a, b] of [[-1.6, 1.15], [1.6, 1.15], [-1.6, -1.15], [1.6, -1.15]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.4, 16), mat("#22252c")); w.rotation.x = Math.PI / 2; w.position.set(a, 0.55, b); g.add(w); }
     return g;
@@ -408,10 +410,7 @@ export const checkScale = (w: World): string[] => {
     ok(h0.sillY - SCALE.plinth >= P.hips * 0.8 && h0.sillY - SCALE.plinth <= P.shoulder, `window sill ${(h0.sillY - SCALE.plinth).toFixed(1)} above the floor: between hips and shoulders`);
     ok(SCALE.win.sill + SCALE.win.h >= ph, `window top ${(SCALE.win.sill + SCALE.win.h).toFixed(1)} above head height`);
   }
-  const r = (v: number, lo: number, hi: number, what: string) => ok(v >= lo && v <= hi, `${what} = ${v.toFixed(2)}x a person (${lo}-${hi})`);
-  r(SCALE.fence / ph, 0.35, 0.6, `fence ${SCALE.fence}`);
-  r(SCALE.lamp / ph, 1.6, 2.6, `lamp ${SCALE.lamp}`);
-  r((2.9 * SCALE.car) / ph, 0.7, 1.0, `car roof ${(2.9 * SCALE.car).toFixed(1)}`);
-  r((5.8 * SCALE.tree) / ph, 1.2, 3, `street tree crown ${(5.8 * SCALE.tree).toFixed(1)}`);
+  // every registered prop (fences, lamps, cars, trees here; a story's own props too), measured from its built geometry
+  out.push(...measureProps(w.root, ph));
   return out;
 };
