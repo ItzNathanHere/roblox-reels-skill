@@ -5,7 +5,7 @@ import path from "path";
 const [pre, list, scale = "0.5"] = process.argv.slice(2);
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts") });
 const seen = new Set();
-const onBrowserLog = (l) => { if (!seen.has(l.text)) { seen.add(l.text); if (/PROPORTIONS|FAIL/.test(l.text)) console.log(l.text); } }; // the proportion report
+const onBrowserLog = (l) => { if (!seen.has(l.text)) { seen.add(l.text); if (/^(PROPORTIONS|TURNAROUND|LINEUP)/.test(l.text)) console.log(l.text); } }; // the check reports
 const opts = { serveUrl, id: process.env.COMP ?? "StyleLab", chromiumOptions: { gl: "swangle" }, onBrowserLog };
 const composition = await selectComposition(opts);
 const t0 = Date.now();

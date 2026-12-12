@@ -10,6 +10,11 @@ Everything visual for a reel: world, cast, effects and the render setup. See [..
 | `src/look/fx.ts` | Bokeh orbs, sparkles, glow rings, "+1" pops |
 | `src/look/post.ts` | `useSoftLook()`: tone mapping, soft shadows, fog, bloom. Call once inside `<ThreeCanvas>` |
 | `src/Proportions.tsx` | Scale check: four stills of people against doors, windows, fences, lamps, cars, plus the `checkScale()` report |
+| `src/look/registry.ts` | `registerProp(obj, kind, name)` and the size range of every kind of prop, measured by `checkScale()` and the Lineup |
+| `src/look/qa.ts` | Picture checks that need no rendering: `checkCharSheet()` (turnaround) and `Linter` (per-shot staging) |
+| `src/Lint.tsx`, `lint.mjs` | Shot linter: every shot of a story checked in seconds (`makeLint({ make, total, shotOf })`) |
+| `src/Turnaround.tsx` | Turnaround sheet per character: 5 body angles, 10 expressions, the face at -60 to 60 degrees, plus the face and eye checks |
+| `src/Lineup.tsx` | Lineup sheet: every registered prop next to a person on a 1-unit grid, plus the measured report |
 | `src/StyleLab.tsx` | Four reference scenes (10 s). Re-render after any change to the look to compare with `references/style/` |
 | `public/Montserrat.ttf` | Caption font (SIL OFL, `public/OFL.txt`) |
 
@@ -21,7 +26,9 @@ Everything visual for a reel: world, cast, effects and the render setup. See [..
 4. Check scale: `COMP=Proportions node stills.mjs out/prop_ 0,1,2,3 0.5` (every report line OK). House helpers:
    `house.front` (local z of the front wall), `house.door` (hinge; negative `rotation.y` opens it), `house.setOpen(0..1)`,
    `house.winX` / `house.sillY` (ground-floor window ledge), `house.doorW` / `house.doorH`.
-5. Check stills: `node stills.mjs out/stills/a_ 37,112 0.5` (`COMP=YourComp` for your composition).
+5. Register the story's props (`registerProp`), add `Lint`, `Turnaround` and `Lineup` compositions for the story
+   (`makeLint`, `makeTurnaround`, `makeLineup`; see [../../references/qa.md](../../references/qa.md)) and run them.
+6. Check stills: `node stills.mjs out/stills/a_ 37,112 0.5` (`COMP=YourComp` for your composition).
 
 ```bash
 npm install

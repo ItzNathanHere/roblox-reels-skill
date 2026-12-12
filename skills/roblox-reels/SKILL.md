@@ -26,7 +26,11 @@ Read those skills when you need depth on one area. This file is the short path f
   `templates/soft-town/src/look/town.ts`; table in [references/style.md](references/style.md#scale-the-set-is-built-around-the-people)).
   A person fits through a door with headroom, stands hip-high to a fence and chest-high to a window sill. Run the
   `Proportions` stills (`COMP=Proportions node stills.mjs out/prop_ 0,1,2,3 0.5`) and check every report line says OK
-  before rendering, and check each story still for anything bigger or smaller than it should be.
+  before rendering, and check each story still for anything bigger or smaller than it should be. Register every story
+  prop (`registerProp`) so the Lineup sheet measures it.
+- **Picture QA before any render:** shot lint, Proportions, Lineup and Turnaround, in that order
+  ([references/qa.md](references/qa.md)). No `FAIL` lines; fix or explain every `WARN`. When the user spots a new
+  picture bug, add it to the bug log there with a check that catches it.
 - **No recurring main character:** a fresh cast per reel. Treat the sets as an idea pool so reels don't repeat.
 - Long stories need a real middle: more of the town, a setback or rival, a bigger climax, and more than one place
   (still revisited, not a new set per line).
@@ -49,7 +53,9 @@ The characters are original blocky figures. Never use Roblox logos, other creato
 2. **Project.** Copy `templates/hat-town/` to a new folder and run `npm install`. It is a full working reel; change the story, keep the machinery. Then swap in the soft-town look (`templates/soft-town/README.md`, "Making a reel with it").
 3. **Voice and word times.** `scripts/tts.py` (Kokoro, local) then `scripts/words.py` (faster-whisper, aligned to the script's own spelling). Target 3.5-3.8 words per second (210-225 wpm; `--speed 1.35`). The voice is the clock: every cut, pop and face change is anchored to a word with `W(line, word)` in `src/hat/story.ts`.
 4. **Shot plan** in `story.ts`. One shot per phrase of 2-5 words (mean shot about 1 s, none over 2 s except the opener), as measured on viral reels of this format in [references/direction.md](references/direction.md). Per shot: where the camera is, what it looks at, the field of view, and what changes on which word.
-5. **Stills before rendering.** `node stills.mjs out/stills/a_ 20,100,300 0.5` (in the project folder; it ships with the template), then `scripts/sheet.sh out/sheet.jpg out/stills/a_*.jpg`. Look at the sheet, fix everything in one pass, re-render only the frames you changed. In every still ask: does each person fit the door, window, chair or car next to them? Is anything (a prop, a lamp, a fence) in front of a door or through a wall?
+5. **Checks, then stills, before rendering.** First the automatic checks in [references/qa.md](references/qa.md):
+   `COMP=Lint node lint.mjs out/lint.md` (every shot, in seconds), then the Proportions, Lineup and Turnaround sheets.
+   Then the story stills, including every shot the lint flagged: `node stills.mjs out/stills/a_ 20,100,300 0.5` (in the project folder; it ships with the template), then `scripts/sheet.sh out/sheet.jpg out/stills/a_*.jpg`. Look at the sheet, fix everything in one pass, re-render only the frames you changed. In every still ask: does each person fit the door, window, chair or car next to them? Is anything (a prop, a lamp, a fence) in front of a door or through a wall?
 6. **Sound.** `scripts/mix.py`: an event table of synthesized pops, dings and thumps on visible events, the music bed ducked under the voice, mastered to -14 LUFS.
 7. **Render, captions, QA.** `scripts/build.sh` runs the whole chain and ends with the QA report.
 8. **Show it.** `templates/reels-site/` is a swipeable reels page with a small server that supports video seeking. Put the videos in `v/` and list them in `meta.json`.

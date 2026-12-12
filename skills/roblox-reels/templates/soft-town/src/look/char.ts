@@ -112,8 +112,10 @@ export class Char {
   prop = new THREE.Group(); humanParts: THREE.Object3D[] = []; monsterParts: THREE.Object3D[] = [];
   faceMat: THREE.MeshStandardMaterial; look: Look; isMonster = false;
   furParts: THREE.Mesh[] = []; skinParts: THREE.Mesh[] = [];
+  /** the round head and the face decal painted on it (look/qa.ts checks the decal follows the head) */
+  headMesh!: THREE.Mesh; faceMesh!: THREE.Mesh;
   constructor(look: Look) {
-    this.look = look; const L = look;
+    this.look = look; const L = look; Object.defineProperty(this.root.userData, "char", { value: this, enumerable: false }); // hidden from clone()'s JSON copy
     this.root.add(this.hips);
     const furM = mat(L.fur ?? "#5b4a6e", { rough: 0.95 });
     for (const [g, x] of [[this.legL, -0.5], [this.legR, 0.5]] as const) {
@@ -147,6 +149,7 @@ export class Char {
     this.skinParts.push(hm);
     // face decal: same 1.12-unit drawing as before, centred 0.02 below the head's middle, following the curve
     const face = new THREE.Mesh(faceShell(hg, 1.12, -0.02), this.faceMat); face.position.y = 0.66; face.renderOrder = 1; this.head.add(face);
+    this.headMesh = hm; this.faceMesh = face;
     // hair
     const hs = L.hairStyle ?? "spiky", hc = L.hair;
     const hair = new THREE.Group(); this.head.add(hair); this.humanParts.push(hair);
@@ -160,7 +163,7 @@ export class Char {
       if (hs === "bun") { const b = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 12), mat(hc)); b.position.set(0, 1.75, -0.3); b.castShadow = true; hair.add(b); }
     }
     if (hs === "cap") { box(hair, 1.42, 0.42, 1.36, L.cap ?? "#d33", 0, 1.38, 0, 0.16); box(hair, 1.2, 0.1, 0.6, L.cap ?? "#d33", 0, 1.2, 0.85, 0.04); }
-    if (L.glasses) { box(this.head, 0.5, 0.36, 0.06, "#2a2a2a", -0.3, 0.73, 0.62, 0.05); box(this.head, 0.5, 0.36, 0.06, "#2a2a2a", 0.3, 0.73, 0.62, 0.05); }
+    if (L.glasses) for (const x of [-0.3, 0.3]) box(this.head, 0.5, 0.36, 0.06, "#2a2a2a", x, 0.73, 0.62, 0.05).userData.overEyes = true; // glasses cover the eyes on purpose
     // monster kit (hidden while human)
     const mh = new THREE.Group(); this.head.add(mh); this.monsterParts.push(mh);
     const hornM = mat(L.horns ?? "#efe3c4", { rough: 0.5 });
