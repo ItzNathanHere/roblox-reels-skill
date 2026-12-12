@@ -17,8 +17,12 @@ Read those skills when you need depth on one area. This file is the short path f
 
 ## House rules for this channel (override the defaults below unless the user says otherwise)
 - **Voice:** Kokoro `af_heart` ("Heart", US female) for every reel.
-- **Length:** never under 1:00, never over 3:00. Aim for 1:30-2:15; it does not have to be exactly 2:00.
-  At 225-235 words a minute that is about 350-480 narration words, and roughly 90-130 shots at about 1 s each.
+- **Length:** never under 1:00, never over 3:00. Aim for 2:00-2:30 (the length of every hit in
+  [references/formula.md](references/formula.md)). At about 195 words a minute including pauses that is 390-490
+  narration words, and roughly 70-110 shots of 1-2 s each.
+- **Story formula:** every story passes the premise test and follows the 10-beat template in
+  [references/formula.md](references/formula.md) (measured on 11 videos of one creator: 7 hits at 2.2M-16.9M views,
+  4 flops at 111k-247k). No "check my profile" plug.
 - **Look:** the soft-town style for every reel: soft-lit 3D, no outlines, candy town, gentle bloom, one-word yellow
   captions. World, cast, effects and render setup come from `templates/soft-town/src/look/`; the style guide and
   reference stills are in [references/style.md](references/style.md). The toon/ink look described below is the old default.
@@ -31,7 +35,12 @@ Read those skills when you need depth on one area. This file is the short path f
 - **Picture QA before any render:** shot lint, Proportions, Lineup and Turnaround, in that order
   ([references/qa.md](references/qa.md)). No `FAIL` lines; fix or explain every `WARN`. When the user spots a new
   picture bug, add it to the bug log there with a check that catches it.
-- **No recurring main character:** a fresh cast per reel. Treat the sets as an idea pool so reels don't repeat.
+- **No recurring main character, one recurring pet:** a fresh human cast per reel, but the narrator's pet is always
+  the channel mascot, the yellow duck (`makeMascot()` in `look/pets.ts`), in beat 6 of the formula and the payoff. Treat the sets as an idea pool so reels don't repeat.
+- **Cast from the character kit:** build townsfolk with `role(name, seed)` (26 archetypes: richest man, scariest cop,
+  grandma, narrator, little brother...), stage them with `act()` (40 gestures and reactions) and the 26 faces, and use
+  a new seed per reel. Guide and check sheets: [references/cast.md](references/cast.md).
+- **Dance reels:** see [references/dance.md](references/dance.md) (TikTok cut only, real song snippets).
 - Long stories need a real middle: more of the town, a setback or rival, a bigger climax, and more than one place
   (still revisited, not a new set per line).
 
@@ -42,17 +51,13 @@ The characters are original blocky figures. Never use Roblox logos, other creato
 - No GPU needed: Remotion renders with software GL (`--gl=swangle`).
 
 ## Workflow
-1. **Script** (`story/script.txt`, one sentence per line). Rule stories follow this shape:
-   - the rule in the first line, said as if normal ("In this town, ...")
-   - one small example with a number, then a huge one
-   - "... except me"
-   - a named friend, two or three tests that fail
-   - the twist that explains a detail planted early
-   - a last line that invites a comment
-   Write numbers as words. Aim for 350-480 words (see House rules). Show the user the script and the planted details before building.
+1. **Script** (`story/script.txt`, one sentence per line). Run the premise test and write to the 10-beat template in
+   [references/formula.md](references/formula.md): absurd rule + stakes, "See that guy?", name, "Here's how it
+   works", the gag roll call, "And me?" + the pet, the whole town tries and fails, the twist from the smallest
+   character, the payoff, a closing question to the viewer. Write numbers as words. Aim for 390-490 words. Show the user the script and the planted details before building.
 2. **Project.** Copy `templates/hat-town/` to a new folder and run `npm install`. It is a full working reel; change the story, keep the machinery. Then swap in the soft-town look (`templates/soft-town/README.md`, "Making a reel with it").
-3. **Voice and word times.** `scripts/tts.py` (Kokoro, local) then `scripts/words.py` (faster-whisper, aligned to the script's own spelling). Target 3.5-3.8 words per second (210-225 wpm; `--speed 1.35`). The voice is the clock: every cut, pop and face change is anchored to a word with `W(line, word)` in `src/hat/story.ts`.
-4. **Shot plan** in `story.ts`. One shot per phrase of 2-5 words (mean shot about 1 s, none over 2 s except the opener), as measured on viral reels of this format in [references/direction.md](references/direction.md). Per shot: where the camera is, what it looks at, the field of view, and what changes on which word.
+3. **Voice and word times.** `scripts/tts.py` (Kokoro, local) then `scripts/words.py` (faster-whisper, aligned to the script's own spelling). Target about 195 words a minute over the whole voice track, pauses included (`--speed 1.3`; check the result and adjust). The voice is the clock: every cut, pop and face change is anchored to a word with `W(line, word)` in `src/hat/story.ts`.
+4. **Shot plan** in `story.ts`. One shot per phrase of 3-8 words (mean shot 1-2 s; the hits average 1.6-2.5 s, see [references/formula.md](references/formula.md); none over 3 s except the opener and big reveals). Use title cards (`DAY 1`, `1 WEEK LATER`) and number pops from `look/cards.tsx` on time jumps and counts. Per shot: where the camera is, what it looks at, the field of view, and what changes on which word.
 5. **Checks, then stills, before rendering.** First the automatic checks in [references/qa.md](references/qa.md):
    `COMP=Lint node lint.mjs out/lint.md` (every shot, in seconds), then the Proportions, Lineup and Turnaround sheets.
    Then the story stills, including every shot the lint flagged: `node stills.mjs out/stills/a_ 20,100,300 0.5` (in the project folder; it ships with the template), then `scripts/sheet.sh out/sheet.jpg out/stills/a_*.jpg`. Look at the sheet, fix everything in one pass, re-render only the frames you changed. In every still ask: does each person fit the door, window, chair or car next to them? Is anything (a prop, a lamp, a fence) in front of a door or through a wall?
@@ -91,3 +96,5 @@ House style (soft-town): one lowercase word, Montserrat Black, yellow with a thi
 
 ## Deliver
 `out/final/captioned.mp4` (ready to post), `out/final/clean.mp4`, the caption clips, `audio/cues.md` and the QA report. Tell the user what you did not check.
+Also give posting copy with every reel: 2-3 TikTok descriptions in the format `In this town… <hook>!?<emoji>` and 4-6
+hashtags (`#roblox #inthistown #robloxstory #fyp` plus one or two about the story).

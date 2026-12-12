@@ -29,7 +29,7 @@ class Sheet {
       const c = new Char(e.char.look); if (e.monster) c.setMonster(true);
       c.setFace(e.monster ? (face === "shocked" ? "monsterRoar" : "monster") : face);
       c.root.scale.setScalar(s); c.root.rotation.y = ry;
-      if (headOnly) { c.hips.children.forEach((o) => { if (o !== c.head) o.visible = false; }); c.root.position.set(x, y - 4.68 * s, 0); }
+      if (headOnly) { c.onlyHead(); c.root.position.set(x, y - 4.68 * s, 0); }
       else c.root.position.set(x, y, 0);
       this.g.add(c.root); this.copies.push(c);
     };
