@@ -33,7 +33,7 @@ Everything is sized from the cast (`SCALE` in `look/town.ts`). A person is 5.3 u
 | Storey | 9 floor to floor | door + lintel + floor; two storeys + plinth = 19 |
 | Window | 3.4 x 3.8, sill 2.6 above the floor | sill between hips and shoulders, top above head height |
 | Fence | 2.6 | about hip height (0.35-0.6x a person); a gap and a path at every front door |
-| Street lamp | 11 | about 2x a person; on the curb between doors, never in front of one |
+| Street lamp | 11 | about 2x a person; at the back of the sidewalk between doors, never in front of one |
 | Car | body scale 1.6 (roof 4.6) | roof between shoulder and head height |
 | Street tree | scale 1.35 | crown well above heads |
 

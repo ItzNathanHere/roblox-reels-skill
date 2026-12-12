@@ -206,8 +206,8 @@ export class World {
     this.fence(-48, nx[N - 1] + 8, -10.3, nx); this.fence(-41, sx[N - 1] + 8, 10.3, sx);
     // garden paths from each door to the gate
     for (const [xs, s] of [[nx, -1], [sx, 1]] as const) for (const x of xs) box(this.root, 3.6, 0.08, 3.9, "#e6ddd0", x, 0.04, s * 12.1, 0.02);
-    // lamps on the curb, between the doors (never in front of one)
-    for (let i = 0; i < N; i++) { this.lamp(nx[i] + SP / 2, -6.0, -1); this.lamp(sx[i] + SP / 2, 6.0, 1); }
+    // lamps at the back of the sidewalk, between the doors (never in front of one), heads out over the sidewalk
+    for (let i = 0; i < N; i++) { this.lamp(nx[i] + SP / 2, -9.2, -1); this.lamp(sx[i] + SP / 2, 9.2, 1); }
     // trees in the front-yard corners between houses
     for (let i = 0; i <= N; i++) { this.tree(nx[0] - SP / 2 + i * SP, -12.2); this.tree(sx[0] - SP / 2 + i * SP, 12.2); }
     // flower beds behind fences (not on the paths)
