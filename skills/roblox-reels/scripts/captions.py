@@ -1,5 +1,5 @@
 # Port of the `captions` skill rules (claude-shorts-skills/skills/captions/SKILL.md): word-synced captions as a
-# SEPARATE clip (pure-green + ProRes 4444 alpha) plus captions.json. White UPPERCASE, black outline, hard
+# SEPARATE clip (ProRes 4444 alpha, burned in by build.sh) plus captions.json. White UPPERCASE, black outline, hard
 # drop shadow down-right, 2-3 words, middle of the capitals at 71.5 % of the height, 3.2 % font size, punctuation
 # kept, key words in yellow (--key-color), 5-frame pop 0.85 -> 1.06 -> 1, YouTube Shorts safe-zone check.
 import json, re, sys, subprocess, argparse
@@ -132,9 +132,8 @@ def frame(f):
 blank = Image.new('RGBA', (W, H), (0, 0, 0, 0)).tobytes()
 enc = ['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{W}x{H}', '-r', str(a.fps), '-i', '-']
 alpha = subprocess.Popen(enc + ['-c:v', 'prores_ks', '-profile:v', '4444', '-pix_fmt', 'yuva444p10le', f'{a.outdir}/captions_alpha.mov'], stdin=subprocess.PIPE)
-green = subprocess.Popen(enc + ['-filter_complex', 'color=0x00FF00:s=%dx%d:r=%d[g];[g][0:v]overlay=format=auto:shortest=1' % (W, H, a.fps), '-c:v', 'libx264', '-crf', '8', '-pix_fmt', 'yuv444p', f'{a.outdir}/captions_green.mp4'], stdin=subprocess.PIPE)
 for f in range(a.frames):
     b = frame(f) or blank
-    alpha.stdin.write(b); green.stdin.write(b)
-alpha.stdin.close(); green.stdin.close(); alpha.wait(); green.wait()
+    alpha.stdin.write(b)
+alpha.stdin.close(); alpha.wait()
 print('wrote', a.outdir, len(caps), 'captions')

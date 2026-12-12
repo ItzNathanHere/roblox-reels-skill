@@ -146,7 +146,7 @@ A story still uses its own Turnaround (`makeTurnaround`) with its real cast, as 
   for counts. HTML overlays above the caption band; they use the story's Montserrat.
 - `look/pets.ts`: `new Pet(kind, { color })`, kinds dog, cat, duck, hamster, frog, pig; `pet.update(t, face, hop)` wags,
   hops and blinks. The face wraps the rounded head like the cast's. Never copy another creator's pet.
-- Running cast: `castFor(names, reelSeed, recurring)` keeps the roles in `recurring` (and `SERIES.recurring`) on one fixed
-  look across reels and re-rolls the rest. Empty list = a fresh cast every reel.
+- Running cast: none. Every reel re-rolls its whole human cast with a new seed; the only recurring character is the
+  duck mascot (`makeMascot()` in `look/pets.ts`).
 - Check: `COMP=FormulaSheet node stills.mjs out/formula_ 0,1,2,18 0.5` (each pile at full, half and last-one size with a
   number pop and a title card; frame 18 = every pet).

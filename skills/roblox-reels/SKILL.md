@@ -1,6 +1,6 @@
 ---
 name: roblox-reels
-description: Make a 1:30-2:15 vertical (9:16) narrated "In this town, ..." story reel with original blocky characters, rendered in code with three.js inside Remotion - no Roblox Studio, no AI video generator. Covers the rule-story script, local AI voice, word-synced timing, soft-lit 3D world (the channel's soft-town look), drawn faces, comic stickers, music and SFX mix, Shorts-safe captions (burned in plus a separate green-screen and alpha clip), frame-by-frame QA and a swipeable reels page. Use when the user asks for a Roblox-style story reel, an "In this town" short, a blocky storytime Short/Reel/TikTok, or says "use the roblox reels skill".
+description: Make a 2:00-2:30 vertical (9:16) narrated "In this town, ..." story reel with original blocky characters, rendered in code with three.js inside Remotion - no Roblox Studio, no AI video generator. Covers the rule-story script, local AI voice, word-synced timing, soft-lit 3D world (the channel's soft-town look), drawn faces, comic stickers, music and SFX mix, Shorts-safe captions burned in, and frame-by-frame QA. Use when the user asks for a Roblox-style story reel, an "In this town" short, a blocky storytime Short/Reel/TikTok, or says "use the roblox reels skill".
 ---
 
 # Roblox-style story reels, rendered in code
@@ -63,7 +63,6 @@ The characters are original blocky figures. Never use Roblox logos, other creato
    Then the story stills, including every shot the lint flagged: `node stills.mjs out/stills/a_ 20,100,300 0.5` (in the project folder; it ships with the template), then `scripts/sheet.sh out/sheet.jpg out/stills/a_*.jpg`. Look at the sheet, fix everything in one pass, re-render only the frames you changed. In every still ask: does each person fit the door, window, chair or car next to them? Is anything (a prop, a lamp, a fence) in front of a door or through a wall?
 6. **Sound.** `scripts/mix.py`: an event table of synthesized pops, dings and thumps on visible events, the music bed ducked under the voice, mastered to -14 LUFS.
 7. **Render, captions, QA.** `scripts/build.sh` runs the whole chain and ends with the QA report.
-8. **Show it.** `templates/reels-site/` is a swipeable reels page with a small server that supports video seeking. Put the videos in `v/` and list them in `meta.json`.
 
 ## Rules that decide whether it looks good
 - **A character big and readable in the first second.** The rule must be visible on them with the sound off (here: a block pops onto the hat on the word "lie").
@@ -84,7 +83,7 @@ House style (soft-town): one lowercase word, Montserrat Black, yellow with a thi
 - 2-3 words, uppercase, white with a black outline and a hard shadow, key words in yellow.
 - Middle of the capitals at 71.5 % of the height, size 3.2 % of the height.
 - Never deliver with a `WARNING outside the Shorts safe zone` line: lower `--max-width` (0.62-0.64 works).
-- Outputs `captions_green.mp4`, `captions_alpha.mov` (ProRes 4444) and `captions.json`.
+- Outputs `captions_alpha.mov` (ProRes 4444, the overlay that gets burned in) and `captions.json`.
 
 ## Rendering notes
 - Software GL times out with many tabs at 2K. Use `--concurrency 8` to `16` and `--timeout 240000`.
@@ -95,6 +94,6 @@ House style (soft-town): one lowercase word, Montserrat Black, yellow with a thi
 `assets/audio/`: `numbers-bgm.mp3` (music bed), `in-this-town-huss.mp3` and `huss-huss-huss.mp3` (whooshes). Check that you have the right to use a music track before you post a video with it; swap in your own with the same file name.
 
 ## Deliver
-`out/final/captioned.mp4` (ready to post), `out/final/clean.mp4`, the caption clips, `audio/cues.md` and the QA report. Tell the user what you did not check.
+`out/final/captioned.mp4` (ready to post), `out/final/clean.mp4`, `audio/cues.md` and the QA report. Tell the user what you did not check.
 Also give posting copy with every reel: 2-3 TikTok descriptions in the format `In this town… <hook>!?<emoji>` and 4-6
 hashtags (`#roblox #inthistown #robloxstory #fyp` plus one or two about the story).

@@ -60,7 +60,7 @@ Claude skills that make story videos in code: Roblox-style "In this town, ..." s
 
 | Skill | What it does |
 |---|---|
-| [`roblox-reels`](skills/roblox-reels) | **Start here.** A 30-60 s narrated "In this town" reel with original blocky characters: script, local AI voice, word-synced shot plan, toon 3D world, stickers, music and sound effects, captions, QA and a reels page. Ships a full worked example and the audio assets. |
+| [`roblox-reels`](skills/roblox-reels) | **Start here.** A 2:00-2:30 narrated "In this town" reel with original blocky characters: script, local AI voice, word-synced shot plan, soft-lit 3D world, stickers, music and sound effects, captions and QA. Ships a full worked example and the audio assets. |
 | [`roblox-in-this-town`](skills/roblox-in-this-town) | Know-how for Roblox story shorts made in Roblox Studio over MCP: what goes viral, story, camera, faces, pitfalls. |
 | [`cartoon-3d-short`](skills/cartoon-3d-short) | 55-70 s cartoon story shorts: 2D characters in a 3D world, with script formulas, acting presets, sound mix and QA agents. |
 | [`claude-animated-shorts`](skills/claude-animated-shorts) | The original bridge-short version of the cartoon 3D skill, with its full source template and measured look reports. |
@@ -174,12 +174,11 @@ skills/roblox-reels/
     build.sh                the whole chain
     tts.py  words.py        Kokoro voice, faster-whisper word times aligned to the script
     mix.py                  synthesized sound effects, ducked music, cue sheet
-    captions.py             2-3 word captions, Shorts safe-zone check, green + alpha clips
+    captions.py             word-synced captions, Shorts safe-zone check, alpha overlay
     sheet.sh                contact sheets
     short_qa.py             black, white, frozen and pop frames, loudness
   templates/
     hat-town/               full source of the example reel, with stills.mjs
-    reels-site/             swipeable reels page with a seek-capable server
 ```
 
 ## Credits

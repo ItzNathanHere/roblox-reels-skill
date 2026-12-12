@@ -86,10 +86,3 @@ export const role = (name: string, seed: number): Role => {
   for (const k of Object.keys(o.look) as (keyof Look)[]) if (o.look[k] === undefined) delete o.look[k];
   return { role: name, ...o };
 };
-
-/** Running cast: the roles listed in `recurring` keep one fixed look across every reel (a series), everyone else is
- *  re-rolled from the reel's own seed. Leave `recurring` empty for the old rule (a fresh cast every reel).
- *    const cast = castFor(["narrator", "grandma", "mayor", "scariest-cop"], reelSeed, SERIES.recurring);   */
-export const SERIES = { seed: 2026, recurring: [] as string[] };
-export const castFor = (names: string[], reelSeed: number, recurring: string[] = SERIES.recurring): Record<string, Role> =>
-  Object.fromEntries(names.map((n) => [n, role(n, recurring.includes(n) ? SERIES.seed : reelSeed)]));
