@@ -6,8 +6,10 @@ This file covers the rig, the move format and the library. The story template an
 ## Two bodies: R6 for the story, R15 for dances (look/char.ts)
 
 - **R6 (default)**: the classic one-piece limbs. Every story shot uses it, as before.
-- **R15** (`Look.body = "r15"`): upper and lower torso, upper arm, lower arm, hand, upper leg, lower leg and foot,
-  with small seams between parts and slightly slimmer limbs, like a Roblox R15 avatar. Same height, colours, hair
+- **R15** (`Look.body = "r15"`): jointed at the waist, elbows, wrists, knees and ankles, with slightly slimmer
+  limbs. By default each limb, the torso and the waist are **one bendy block** (look/bendy.ts: a skinned mesh
+  whose bones are the joint groups), so bends are smooth with no gaps. `Look.joints = "seams"` builds separate
+  parts with small gaps instead, like a stock Roblox R15 avatar. Same height, colours, hair
   and face, so the same person reads as the same person. Dance shots build an R15 copy of the character:
   `new Char({ ...look, body: "r15" })`, shown only during the dance and hidden otherwise.
 - Joints: `chest` (waist), `foreL/foreR` (elbows), `handL/handR` (wrists), `shinL/shinR` (knees), `footL/footR`

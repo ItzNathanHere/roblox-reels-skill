@@ -3,6 +3,7 @@
 // Monster form: fur, horns, fangs, claws and glowing eyes swap in per character.
 import * as THREE from "three";
 import { box, mat, rgeo, canvasTex } from "./mat";
+import { bendyBox } from "./bendy";
 
 export type Expr = "happy" | "smile" | "neutral" | "worried" | "scared" | "shocked" | "determined" | "sad" | "talk" | "monster" | "monsterRoar" | "soft" | "smirk" | "proud";
 const faceCache = new Map<string, THREE.Texture>();
@@ -89,6 +90,8 @@ export type Look = {
   apron?: string; glasses?: boolean;
   fur?: string; horns?: string; eyeGlow?: string; tall?: number;
   /** r6 = story body (default), r15 = jointed dance body (look/dance.ts) */ body?: "r6" | "r15";
+  /** R15 only: "bendy" (default) = each limb and the torso is one block that bends smoothly at its joints;
+   *  "seams" = separate parts with small gaps, like a stock Roblox R15 avatar */ joints?: "bendy" | "seams";
 };
 
 const logoCache = new Map<string, THREE.Texture>();
@@ -154,6 +157,34 @@ export class Char {
         claws(g, -2.05);
       }
       this.armR.add(this.prop); this.prop.position.set(0, -1.9, 0.3);
+    } else if (L.joints !== "seams") {
+      // R15 bendy (dance body, default): the same parts as the seamed R15 body below, but each limb, the torso and the
+      // waist are single blocks skinned to the joint groups (look/bendy.ts), so elbows, knees and the waist bend
+      // smoothly with no gaps. Joint heights below are in character space at rest (hips at the origin).
+      const LW = 0.94, pantsM = mat(L.pants), skinM = mat(L.skin, { rough: 0.6 });
+      for (const [g, sh, ft, x] of [[this.legL, this.shinL, this.footL, -0.5], [this.legR, this.shinR, this.footR, 0.5]] as const) {
+        g.position.set(x, 2, 0); this.hips.add(g); sh.position.y = -0.95; g.add(sh); ft.position.y = -0.8; sh.add(ft);
+        this.root.updateMatrixWorld(true);
+        // hip (y 2) blends the top of the thigh into the hips; knee at y 1.05; runs into the shoe at the ankle
+        bendyBox(this.root, [this.hips, g, sh], [{ y: 2.0, w: 0.3 }, { y: 1.05, w: 0.5 }], pantsM, LW, LW, x, 2.06, 0.2, 0, 0.1);
+        box(ft, 1.0, 0.27, 1.22, L.shoes ?? "#f4f4f4", 0, -0.065, 0.1, 0.08); // foot (ankle down), longer toward the toe
+        box(ft, 1.02, 0.07, 1.24, "#d94a3a", 0, 0.08, 0.1, 0.02);
+      }
+      // torso: shirt above the waist, pants below, belt between; all bend together at the waist (pivot y 2.1)
+      const waist = [{ y: 2.35, w: 0.5 }];
+      bendyBox(this.root, [this.chest, this.hips], waist, sideM, 2, 1, 0, 3.99, 2.36, 0, 0.1);
+      bendyBox(this.root, [this.chest, this.hips], waist, pantsM, 1.96, 0.96, 0, 2.42, 1.95, 0, 0.08);
+      bendyBox(this.root, [this.chest, this.hips], waist, mat("#3a2a22"), 2.0, 1.0, 0, 2.42, 2.3, 0, 0.03, 4);
+      const front = new THREE.Mesh(new THREE.PlaneGeometry(1.84, 1.84), sm); front.position.set(0, 3.2 - W, 0.505); front.scale.y = 1.42 / 1.84; this.chest.add(front);
+      for (const [g, fo, hd, x] of [[this.armL, this.foreL, this.handL, -1.5], [this.armR, this.foreR, this.handR, 1.5]] as const) {
+        g.position.set(x, 3.9 - W, 0); this.chest.add(g); fo.position.y = -1.02; g.add(fo); hd.position.y = -0.78; fo.add(hd);
+        this.root.updateMatrixWorld(true);
+        const j = [{ y: 2.88, w: 0.45 }, { y: 2.1, w: 0.18 }]; // elbow, wrist
+        bendyBox(this.root, [g, fo, hd], j, sideM, LW, LW, x, 3.93, 2.86, 0, 0.1);                   // sleeve, ends at the elbow
+        this.skinParts.push(bendyBox(this.root, [g, fo, hd], j, skinM, LW * 0.95, LW * 0.95, x, 2.95, 1.74, 0, 0.12)); // forearm + hand
+        claws(hd, -0.5);
+      }
+      this.handR.add(this.prop); this.prop.position.set(0, -0.28, 0.3);
     } else {
       // R15 (dance body): upper/lower torso, upper arm, lower arm, hand, upper leg, lower leg, foot - 15 parts with
       // small seams between them, like a Roblox R15 avatar. Same height, colours and face as the R6 body.
