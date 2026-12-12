@@ -5,6 +5,8 @@ import { Proportions, PROP_TOTAL, Director as PropDirector } from "./Proportions
 import { TemplateTurnaround, TURN_TOTAL } from "./Turnaround";
 import { TemplateLineup } from "./Lineup";
 import { makeLint } from "./Lint";
+import { RigPoses, RIG_TOTAL } from "./RigPoses";
+import { DanceTest, DANCE_TOTAL } from "./DanceTest";
 
 // the template lints its own Proportions stills; a story registers makeLint({ make: () => new Director(), ... })
 const PropLint = makeLint({ make: () => new PropDirector(), total: PROP_TOTAL, shotOf: (f) => f, shotName: (f) => ["doorway", "porch", "street", "night"][f] });
@@ -15,6 +17,8 @@ export const Root: React.FC = () => (
     <Composition id="Proportions" component={Proportions} durationInFrames={PROP_TOTAL} fps={30} width={1080} height={1920} />
     <Composition id="Turnaround" component={TemplateTurnaround.Comp} durationInFrames={TURN_TOTAL} fps={30} width={1080} height={1920} />
     <Composition id="Lineup" component={TemplateLineup} durationInFrames={2} fps={30} width={1080} height={1920} />
+    <Composition id="RigPoses" component={RigPoses} durationInFrames={RIG_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="DanceTest" component={DanceTest} durationInFrames={DANCE_TOTAL} fps={30} width={1080} height={1920} />
     <Composition id="Lint" component={PropLint} durationInFrames={1} fps={30} width={1080} height={1920} />
   </>
 );
