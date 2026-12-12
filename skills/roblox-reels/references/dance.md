@@ -40,18 +40,23 @@ character's own sides; `setPose()` does the mapping.
 
 ## The library (look/moves.ts)
 
-Moves are keyframed by hand, one key per beat, from reference clips. Pose tracking (MediaPipe) was tried on the
+Moves are keyframed by hand, one key every half beat, from reference clips. Pose tracking (MediaPipe) was tried on the
 reference videos and does not follow blocky characters reliably, so keys are read off beat-sampled frame grids:
 
-    python beatgrid.py <clip> <bpm> <first-downbeat> <beats> <step>   # one frame per beat, labelled
+    python beatgrid.py <clip> <bpm> <first-downbeat> <beats> <step>   # step 0.5 = one frame per half beat
+
+For hand placements (hands on knees, arms crossed, hand at mouth) solve the arm angles instead of guessing:
+`node scripts/solve-arm.mjs <x> <y> <z>` searches arm `[fwd, twist, out]` + forearm bend for an R15 hand target
+in body space. Crossed arms with bent elbows can't be reached exactly by the blocky arm; use the straighter
+inward solution it prints.
 
 The reference clips, their songs and the tempo/downbeat table live in the project's private dance-library folder,
 **not in this repo** (the songs are third-party music). Copy the songs a reel uses into its `public/dances/`.
 
 | Move | From | Beats | BPM | Notes |
 | --- | --- | --- | --- | --- |
-| dino-shuffle | d06 | 16, loops | 123 | knees-bent footwork, heel kicks, arms across the chest |
-| hands-on-knees | d04 | 32, one-off | 143.6 | routine that follows the song: hands on knees, lunge, side steps, bent-over wiggle, spin |
+| dino-shuffle | d06 | 16, loops, 32 keys | 123 | knees-bent footwork, heel kicks, arms across the chest |
+| hands-on-knees | d04 | 32, one-off, 64 keys | 143.6 | routine that follows the song: hands on knees, lunge, side steps, bent-over wiggle, spin |
 
 ## Publishing note
 

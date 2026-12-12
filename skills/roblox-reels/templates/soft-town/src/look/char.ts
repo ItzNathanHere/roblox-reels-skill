@@ -173,14 +173,15 @@ export class Char {
       box(this.hips, 2.0, 0.12, 1.0, "#3a2a22", 0, 2.36, 0, 0.03);          // belt on the lower torso
       for (const [g, fo, hd, x] of [[this.armL, this.foreL, this.handL, -1.5], [this.armR, this.foreR, this.handR, 1.5]] as const) {
         g.position.set(x, 3.9 - W, 0); this.chest.add(g);
-        box(g, LW, 0.92, LW, L.shirt, 0, -0.43, 0, 0.1);                       // upper arm (shoulder to elbow)
-        fo.position.y = -0.95; g.add(fo);
-        this.skinParts.push(box(fo, LW * 0.95, 0.64, LW * 0.95, L.skin, 0, -0.34, 0, 0.12)); // lower arm
-        hd.position.y = -0.7; fo.add(hd);
-        this.skinParts.push(box(hd, LW * 0.9, 0.3, LW * 0.9, L.skin, 0, -0.17, 0, 0.1));    // hand
-        claws(hd, -0.45);
+        // R15 arms are a little longer than R6 (hand to mid-thigh), so the forearms can cross in front of the body
+        box(g, LW, 0.98, LW, L.shirt, 0, -0.46, 0, 0.1);                       // upper arm (shoulder to elbow)
+        fo.position.y = -1.02; g.add(fo);
+        this.skinParts.push(box(fo, LW * 0.95, 0.72, LW * 0.95, L.skin, 0, -0.38, 0, 0.12)); // lower arm
+        hd.position.y = -0.78; fo.add(hd);
+        this.skinParts.push(box(hd, LW * 0.9, 0.34, LW * 0.9, L.skin, 0, -0.19, 0, 0.1));    // hand
+        claws(hd, -0.5);
       }
-      this.handR.add(this.prop); this.prop.position.set(0, -0.25, 0.3);
+      this.handR.add(this.prop); this.prop.position.set(0, -0.28, 0.3);
     }
     if (L.apron) box(this.chest, 1.5, 1.6, 0.06, L.apron, 0, 2.6 - W, 0.53, 0.02);
     this.head.position.set(0, 4.02 - W, 0); this.chest.add(this.head);
