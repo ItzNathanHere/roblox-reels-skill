@@ -88,6 +88,7 @@ export type Look = {
   hairStyle?: "spiky" | "bob" | "bun" | "cap" | "bald" | "swoop"; cap?: string; logo?: "star" | "key" | "heart" | "bolt" | "none"; logoColor?: string;
   apron?: string; glasses?: boolean;
   fur?: string; horns?: string; eyeGlow?: string; tall?: number;
+  /** r6 = story body (default), r15 = jointed dance body (look/dance.ts) */ body?: "r6" | "r15";
 };
 
 const logoCache = new Map<string, THREE.Texture>();
@@ -109,10 +110,12 @@ const shirtTex = (shirt: string, logo: string, lc: string) => {
 export class Char {
   root = new THREE.Group(); hips = new THREE.Group(); head = new THREE.Group();
   armL = new THREE.Group(); armR = new THREE.Group(); legL = new THREE.Group(); legR = new THREE.Group();
-  /** dance joints (rig v2): waist, elbows, wrists, knees. All start at rest, so old stories that only swing
-   *  armL/armR/legL/legR from the shoulder and hip look exactly as before. Pose them with setPose() (look/dance.ts). */
+  /** dance joints: waist, elbows, wrists, knees, ankles. They only show on the R15 body (Look.body = "r15"), which
+   *  dance shots use; the R6 story body keeps one piece per limb. Pose them with setPose() (look/dance.ts). */
   chest = new THREE.Group(); foreL = new THREE.Group(); foreR = new THREE.Group(); handL = new THREE.Group(); handR = new THREE.Group();
-  shinL = new THREE.Group(); shinR = new THREE.Group();
+  shinL = new THREE.Group(); shinR = new THREE.Group(); footL = new THREE.Group(); footR = new THREE.Group();
+  /** which body was built: "r6" (story, the default) or "r15" (dance shots; Look.body = "r15") */
+  body: "r6" | "r15" = "r6";
   prop = new THREE.Group(); humanParts: THREE.Object3D[] = []; monsterParts: THREE.Object3D[] = [];
   faceMat: THREE.MeshStandardMaterial; look: Look; isMonster = false;
   furParts: THREE.Mesh[] = []; skinParts: THREE.Mesh[] = [];
@@ -124,38 +127,62 @@ export class Char {
     const furM = mat(L.fur ?? "#5b4a6e", { rough: 0.95 });
     // waist joint: everything above the belt hangs off the chest, pivoting at the belt line (y 2.1)
     const W = 2.1; this.chest.position.y = W; this.hips.add(this.chest);
-    for (const [g, sh, x] of [[this.legL, this.shinL, -0.5], [this.legR, this.shinR, 0.5]] as const) {
-      g.position.set(x, 2, 0); this.hips.add(g);
-      // thigh (hip to knee) + a rounded knee so a bent leg has no gap, then the shin with the shoe
-      box(g, 0.98, 1.0, 1, L.pants, 0, -0.5, 0, 0.08);
-      const kn = new THREE.Mesh(new THREE.SphereGeometry(0.49, 18, 12), mat(L.pants)); kn.position.y = -0.92; kn.castShadow = true; g.add(kn);
-      sh.position.y = -0.92; g.add(sh);
-      box(sh, 0.98, 0.84, 1, L.pants, 0, -0.38, 0, 0.08);
-      box(sh, 1.0, 0.3, 1.04, L.shoes ?? "#f4f4f4", 0, -0.93, 0.02, 0.08);
-      box(sh, 1.02, 0.08, 1.06, "#d94a3a", 0, -0.76, 0.02, 0.02);
-    }
+    const r15 = L.body === "r15"; this.body = r15 ? "r15" : "r6";
     const sm = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.8 }); sm.map = shirtTex(L.shirt, L.logo ?? "none", L.logoColor ?? "#ffd23a");
     const sideM = mat(L.shirt);
-    const torso = new THREE.Mesh(rgeo(2, 2, 1, 0.08), sideM); torso.position.y = 3 - W; torso.castShadow = torso.receiveShadow = true; this.chest.add(torso);
-    const front = new THREE.Mesh(new THREE.PlaneGeometry(1.86, 1.86), sm); front.position.set(0, 3 - W, 0.505); this.chest.add(front);
-    box(this.hips, 2.02, 0.14, 1.02, "#3a2a22", 0, 2.06, 0, 0.03); // belt (stays on the hips, covers the waist seam)
-    box(this.hips, 1.96, 0.3, 0.96, L.pants, 0, 2.0, 0, 0.06); // pelvis block under the belt, so a twisted waist shows no gap
-    if (L.apron) box(this.chest, 1.5, 1.6, 0.06, L.apron, 0, 2.6 - W, 0.53, 0.02);
-    for (const [g, fo, hd, x] of [[this.armL, this.foreL, this.handL, -1.5], [this.armR, this.foreR, this.handR, 1.5]] as const) {
-      g.position.set(x, 3.9 - W, 0); this.chest.add(g);
-      // upper arm (shoulder to elbow) + rounded elbow, forearm sleeve, wrist joint, hand
-      box(g, 0.98, 1.05, 1, L.shirt, 0, -0.5, 0, 0.08);
-      const el = new THREE.Mesh(new THREE.SphereGeometry(0.48, 18, 12), sideM); el.position.y = -0.98; el.castShadow = true; g.add(el);
-      fo.position.y = -0.98; g.add(fo);
-      box(fo, 0.97, 0.36, 0.99, L.shirt, 0, -0.1, 0, 0.08);
-      hd.position.y = -0.2; fo.add(hd);
-      this.skinParts.push(box(hd, 0.96, 0.75, 0.98, L.skin, 0, -0.37, 0, 0.12));
-      // monster claws
-      const cl = new THREE.Group(); hd.add(cl); cl.userData.claw = true;
-      for (let i = 0; i < 3; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.45, 6), mat("#f6f0dc", { rough: 0.4 })); c.position.set(-0.3 + i * 0.3, -0.87, 0.3); c.rotation.x = Math.PI; cl.add(c); }
+    const claws = (p: THREE.Object3D, y: number) => {
+      const cl = new THREE.Group(); p.add(cl); cl.userData.claw = true;
+      for (let i = 0; i < 3; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.45, 6), mat("#f6f0dc", { rough: 0.4 })); c.position.set(-0.3 + i * 0.3, y, 0.3); c.rotation.x = Math.PI; cl.add(c); }
       this.monsterParts.push(cl);
+    };
+    if (!r15) {
+      // R6 (story body): one piece per limb, exactly the classic look. The joint groups exist but hold nothing,
+      // so a pose that bends elbows or knees does nothing visible; dance shots use an R15 copy of the character.
+      for (const [g, sh, ft, x] of [[this.legL, this.shinL, this.footL, -0.5], [this.legR, this.shinR, this.footR, 0.5]] as const) {
+        g.position.set(x, 2, 0); this.hips.add(g); g.add(sh); sh.add(ft);
+        box(g, 0.98, 1.7, 1, L.pants, 0, -0.85, 0, 0.08);
+        box(g, 1.0, 0.3, 1.04, L.shoes ?? "#f4f4f4", 0, -1.85, 0.02, 0.08);
+        box(g, 1.02, 0.08, 1.06, "#d94a3a", 0, -1.68, 0.02, 0.02);
+      }
+      const torso = new THREE.Mesh(rgeo(2, 2, 1, 0.08), sideM); torso.position.y = 3 - W; torso.castShadow = torso.receiveShadow = true; this.chest.add(torso);
+      const front = new THREE.Mesh(new THREE.PlaneGeometry(1.86, 1.86), sm); front.position.set(0, 3 - W, 0.505); this.chest.add(front);
+      box(this.hips, 2.02, 0.14, 1.02, "#3a2a22", 0, 2.06, 0, 0.03); // belt
+      for (const [g, fo, hd, x] of [[this.armL, this.foreL, this.handL, -1.5], [this.armR, this.foreR, this.handR, 1.5]] as const) {
+        g.position.set(x, 3.9 - W, 0); this.chest.add(g); g.add(fo); fo.add(hd);
+        box(g, 0.98, 1.3, 1, L.shirt, 0, -0.55, 0, 0.08);
+        this.skinParts.push(box(g, 0.96, 0.75, 0.98, L.skin, 0, -1.55, 0, 0.12));
+        claws(g, -2.05);
+      }
+      this.armR.add(this.prop); this.prop.position.set(0, -1.9, 0.3);
+    } else {
+      // R15 (dance body): upper/lower torso, upper arm, lower arm, hand, upper leg, lower leg, foot - 15 parts with
+      // small seams between them, like a Roblox R15 avatar. Same height, colours and face as the R6 body.
+      const LW = 0.94; // limbs a touch slimmer than R6, so the seams read
+      for (const [g, sh, ft, x] of [[this.legL, this.shinL, this.footL, -0.5], [this.legR, this.shinR, this.footR, 0.5]] as const) {
+        g.position.set(x, 2, 0); this.hips.add(g);
+        box(g, LW, 0.9, LW, L.pants, 0, -0.47, 0, 0.1);                       // upper leg (hip to knee)
+        sh.position.y = -0.95; g.add(sh);
+        box(sh, LW * 0.97, 0.74, LW * 0.97, L.pants, 0, -0.38, 0, 0.1);       // lower leg (knee to ankle)
+        ft.position.y = -0.8; sh.add(ft);
+        box(ft, 1.0, 0.27, 1.22, L.shoes ?? "#f4f4f4", 0, -0.065, 0.1, 0.08); // foot (ankle down), longer toward the toe
+        box(ft, 1.02, 0.07, 1.24, "#d94a3a", 0, 0.08, 0.1, 0.02);
+      }
+      const torso = new THREE.Mesh(rgeo(2, 1.58, 1, 0.1), sideM); torso.position.y = 3.2 - W; torso.castShadow = torso.receiveShadow = true; this.chest.add(torso); // upper torso
+      const front = new THREE.Mesh(new THREE.PlaneGeometry(1.84, 1.84), sm); front.position.set(0, 3.2 - W, 0.505); front.scale.y = 1.42 / 1.84; this.chest.add(front);
+      box(this.hips, 1.96, 0.44, 0.96, L.pants, 0, 2.17, 0, 0.08);         // lower torso
+      box(this.hips, 2.0, 0.12, 1.0, "#3a2a22", 0, 2.36, 0, 0.03);          // belt on the lower torso
+      for (const [g, fo, hd, x] of [[this.armL, this.foreL, this.handL, -1.5], [this.armR, this.foreR, this.handR, 1.5]] as const) {
+        g.position.set(x, 3.9 - W, 0); this.chest.add(g);
+        box(g, LW, 0.92, LW, L.shirt, 0, -0.43, 0, 0.1);                       // upper arm (shoulder to elbow)
+        fo.position.y = -0.95; g.add(fo);
+        this.skinParts.push(box(fo, LW * 0.95, 0.64, LW * 0.95, L.skin, 0, -0.34, 0, 0.12)); // lower arm
+        hd.position.y = -0.7; fo.add(hd);
+        this.skinParts.push(box(hd, LW * 0.9, 0.3, LW * 0.9, L.skin, 0, -0.17, 0, 0.1));    // hand
+        claws(hd, -0.45);
+      }
+      this.handR.add(this.prop); this.prop.position.set(0, -0.25, 0.3);
     }
-    this.handR.add(this.prop); this.prop.position.set(0, -0.72, 0.3);
+    if (L.apron) box(this.chest, 1.5, 1.6, 0.06, L.apron, 0, 2.6 - W, 0.53, 0.02);
     this.head.position.set(0, 4.02 - W, 0); this.chest.add(this.head);
     const sk = mat(L.skin, { rough: 0.6 });
     this.faceMat = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.6, transparent: true, depthWrite: false,

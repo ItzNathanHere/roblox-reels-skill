@@ -20,6 +20,7 @@ export type Pose = Partial<{
   hips: V3; chest: V3; head: V3;
   armL: V3; armR: V3; foreL: number; foreR: number; handL: [number, number]; handR: [number, number];
   legL: V3; legR: V3; shinL: number; shinR: number;
+  /** ankle pitch (toes up +). Left out: the foot stays level with the ground (R15 body only) */ footL: number; footR: number;
 }>;
 /** a key on the beat grid: b = beat (0 = start of the move, fractions allowed), ease = how it arrives */
 export type Key = { b: number; p: Pose; ease?: "flow" | "hit" | "hold" | "linear" };
@@ -30,12 +31,12 @@ export type Move = { name: string; beats: number; keys: Key[]; src?: string; not
   /** the song it was danced to: file under public/dances/, tempo, first downbeat (s into the file) */ song?: { file: string; bpm: number; downbeat: number } };
 
 const D = Math.PI / 180;
-const NUM_KEYS = ["dy", "dx", "dz", "ry", "foreL", "foreR", "shinL", "shinR"] as const;
+const NUM_KEYS = ["dy", "dx", "dz", "ry", "foreL", "foreR", "shinL", "shinR", "footL", "footR"] as const;
 const VEC_KEYS = ["hips", "chest", "head", "armL", "armR", "legL", "legR", "handL", "handR"] as const;
 
 /** hip drop that keeps both feet flat under the hips: returns thigh-forward and knee-bend angles for a drop of d units */
 export const crouch = (d: number): { leg: number; shin: number } => {
-  const a = 0.92, b = 1.08, h = Math.max(0.6, a + b - Math.max(0, d)); // hip-knee, knee-sole, hip height
+  const a = 0.95, b = 0.8, h = Math.max(0.5, a + b - Math.max(0, d)); // R15: hip-knee, knee-ankle; the level foot keeps the ankle 0.27 up
   const t1 = Math.acos(Math.min(1, (a * a + h * h - b * b) / (2 * a * h))), t2 = Math.acos(Math.min(1, (b * b + h * h - a * a) / (2 * b * h)));
   return { leg: t1 / D, shin: (t1 + t2) / D };
 };
@@ -69,6 +70,10 @@ export const setPose = (c: Char, p: Pose, base?: { x: number; y: number; z: numb
   c.shinR.rotation.set((p.shinL ?? 0) * D, 0, 0); c.shinL.rotation.set((p.shinR ?? 0) * D, 0, 0);
   const tor = (g: THREE.Object3D, a: V3) => g.rotation.set(a[0] * D, a[1] * D, -a[2] * D, "YXZ");
   tor(c.hips, v("hips")); tor(c.chest, v("chest")); tor(c.head, v("head"));
+  // ankles: keep each foot level with the ground unless the pose names an angle (pose L -> rig R parts)
+  const lvl = (leg: THREE.Object3D, shin: THREE.Object3D) => -(c.hips.rotation.x + leg.rotation.x + shin.rotation.x);
+  c.footR.rotation.set(p.footL !== undefined ? -p.footL * D : lvl(c.legR, c.shinR), 0, 0);
+  c.footL.rotation.set(p.footR !== undefined ? -p.footR * D : lvl(c.legL, c.shinL), 0, 0);
   // the hips group's origin is at the feet; turn it about the hip joint (y 2) instead, so a hip hinge bends at the hips
   const piv = new THREE.Vector3(0, 2, 0), turned = piv.clone().applyEuler(c.hips.rotation);
   c.hips.position.set((p.dx ?? 0) + piv.x - turned.x, (p.dy ?? 0) + piv.y - turned.y, (p.dz ?? 0) + piv.z - turned.z);

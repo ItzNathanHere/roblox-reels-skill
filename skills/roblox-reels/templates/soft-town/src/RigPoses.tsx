@@ -12,7 +12,7 @@ import { Pose, setPose, squat } from "./look/dance";
 
 // frame = pose * 3 + view (0 front, 1 three-quarter, 2 side); one character per frame, tile them with sheet.sh
 export const RIG_TOTAL = 18;
-const L = (o: Partial<Look>): Look => ({ skin: "#f3c9a2", shirt: "#5b8def", pants: "#2c3e70", hair: "#4a2c1a", ...o });
+const L = (o: Partial<Look>): Look => ({ skin: "#f3c9a2", shirt: "#5b8def", pants: "#2c3e70", hair: "#4a2c1a", body: "r15", ...o }); // dancers use the R15 body
 export const POSES: [string, Pose][] = [
   ["rest", {}],
   ["arms up, elbows bent", { armL: [160, 0, 20], armR: [160, 0, 20], foreL: 60, foreR: 60, head: [-10, 0, 0] }],

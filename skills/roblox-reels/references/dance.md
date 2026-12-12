@@ -3,11 +3,17 @@
 Reels in the "In this town" + viral dances style: townsfolk take turns dancing on a stage between story beats.
 This file covers the rig, the move format and the library. The story template and the two-cut music mix come later.
 
-## Rig v2 (look/char.ts)
+## Two bodies: R6 for the story, R15 for dances (look/char.ts)
 
-Every `Char` now has dance joints: `chest` (waist), `foreL/foreR` (elbows), `handL/handR` (wrists) and
-`shinL/shinR` (knees), plus rounded elbow and knee caps so a bent limb shows no gap. At rest they are straight, so
-old stories that only swing `armL/armR/legL/legR` look the same. `prop` now hangs off `handR`.
+- **R6 (default)**: the classic one-piece limbs. Every story shot uses it, as before.
+- **R15** (`Look.body = "r15"`): upper and lower torso, upper arm, lower arm, hand, upper leg, lower leg and foot,
+  with small seams between parts and slightly slimmer limbs, like a Roblox R15 avatar. Same height, colours, hair
+  and face, so the same person reads as the same person. Dance shots build an R15 copy of the character:
+  `new Char({ ...look, body: "r15" })`, shown only during the dance and hidden otherwise.
+- Joints: `chest` (waist), `foreL/foreR` (elbows), `handL/handR` (wrists), `shinL/shinR` (knees), `footL/footR`
+  (ankles). On R6 the groups exist but hold nothing, so posing them does nothing visible.
+- Feet stay level with the ground automatically (unless a pose names `footL/footR`), which is what keeps squats,
+  lunges and bent-over moves planted the way the reference dances are.
 
 Rig note: `armL/legL` sit at x < 0, which is the character's **right** (they face +z). Pose files use the
 character's own sides; `setPose()` does the mapping.

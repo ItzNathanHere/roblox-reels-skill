@@ -15,7 +15,7 @@ import { Move, beatAt, sampleMove, setPose, blendPose } from "./look/dance";
 import { MOVES } from "./look/moves";
 
 const FPS = 30;
-const L = (o: Partial<Look>): Look => ({ skin: "#f3c9a2", shirt: "#5b8def", pants: "#2c3e70", hair: "#4a2c1a", ...o });
+const L = (o: Partial<Look>): Look => ({ skin: "#f3c9a2", shirt: "#5b8def", pants: "#2c3e70", hair: "#4a2c1a", body: "r15", ...o }); // dancers use the R15 body
 type Turn = { look: Look; move: Move; face: Expr; secs: number };
 const TURNS: Turn[] = [
   { look: L({ shirt: "#3fbf6a", logo: "star", logoColor: "#ffffff", pants: "#5a2e2a", shoes: "#ff7a2a", hair: "#6a3a1a", hairStyle: "swoop" }), move: MOVES["dino-shuffle"], face: "determined", secs: 16 * 60 / 123 },
