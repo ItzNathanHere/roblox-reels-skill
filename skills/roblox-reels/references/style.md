@@ -23,6 +23,35 @@ Reference stills: [style/](style/) (day street, night square, close-up, stadium)
 - **Captions:** one lowercase word, Montserrat Black, yellow `#FFEE2E`, thick black outline, centred at ~68 % height:
   `captions.py ... --max-words 1 --case lower --fill FFEE2E --stroke-k 0.2 --variation Black --font <project>/public/Montserrat.ttf --size 0.042 --y 0.68 --max-width 0.62`
 
+## Scale: the set is built around the people
+Everything is sized from the cast (`SCALE` in `look/town.ts`). A person is 5.3 units to the top of the head
+(about 5.9 with spiky hair), 4 wide at the arms, hips at 2, shoulders at 3.9: roughly 1 m = 3 units.
+
+| Thing | Size | Rule |
+|---|---|---|
+| Door | 4.6 x 7.6 | at least 1.25x a person with hair and person width + 0.5: anyone walks through with headroom |
+| Storey | 9 floor to floor | door + lintel + floor; two storeys + plinth = 19 |
+| Window | 3.4 x 3.8, sill 2.6 above the floor | sill between hips and shoulders, top above head height |
+| Fence | 2.6 | about hip height (0.35-0.6x a person); a gap and a path at every front door |
+| Street lamp | 11 | about 2x a person; at the back of the sidewalk between doors, never in front of one |
+| Car | body scale 1.6 (roof 4.6) | roof between shoulder and head height |
+| Street tree | scale 1.35 | crown well above heads |
+
+Before / after the rescale (Dec 2026): characters used to be 5.3 tall next to 3.4-tall doors.
+
+| doorway | porch | street | night close-up |
+|---|---|---|---|
+| ![](scale/before-doorway.jpg) ![](scale/after-doorway.jpg) | ![](scale/before-porch.jpg) ![](scale/after-porch.jpg) | ![](scale/before-street.jpg) ![](scale/after-street.jpg) | ![](scale/before-night.jpg) ![](scale/after-night.jpg) |
+
+**Check it.** `COMP=Proportions node stills.mjs out/prop_ 0,1,2,3 0.5` renders four stills (someone in an open door,
+porch, street, night close-up) and prints `checkScale()`'s report; every line must say `OK`. Run it after any change to
+the set, and add the same numbers to any new prop or set a story builds:
+- a person fits through every door they use, with headroom; nobody is taller than a doorway they stand in;
+- furniture is sized to the person: seat ~2, table ~2.6-3, bed ~1.8 high, counter ~3, shelf tops below 7;
+- props in hands are hand-sized (a key is under 1 unit), a window ledge prop sits on `house.sillY` at `house.winX`;
+- a giant or tiny character is a story beat (say so in the script), not an accident of scale;
+- doors swing on their hinge (`house.door.rotation.y` negative, or `house.setOpen(0..1)`), with the dark opening behind.
+
 ## Sets (an idea pool, so reels don't repeat)
 Main street (day), town-hall square with clock tower and checkered tiles (night or day), close-ups in front of a house,
 sports field with rainbow bleachers and a crowd, the forest gate at the east end of the road. Mix and add sets per story.

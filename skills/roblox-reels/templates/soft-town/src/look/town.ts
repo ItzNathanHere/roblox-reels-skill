@@ -40,8 +40,28 @@ const roadTex = () => { const t = canvasTex(512, 256, (g) => {
   g.fillStyle = "#f2c230"; g.fillRect(40, 120, 180, 16); g.fillRect(296, 120, 180, 16);
 }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(30, 1); return t; };
 
-type HouseOpts = { x: number; z: number; face: number; w: number; h: number; wall: string; roof: string; door?: string; storeys?: number; shutters?: string };
-export type House = { g: THREE.Group; door: THREE.Object3D; doorWorld: THREE.Vector3; lock: THREE.Mesh };
+/** One scale for the whole set, measured against the cast (look/char.ts): a person is 5.3 units tall (5.5 with hair),
+ *  4 units wide at the arms, hips at 2, shoulders at 3.9. Roughly 1 m = 3 units. Every building, door, window and prop
+ *  is sized from these numbers so a person fits through a door with headroom and stands waist-high to a fence.
+ *  checkScale() below measures the built world against them; the Proportions composition shows it. */
+export const SCALE = {
+  person: { h: 5.3, w: 4.0, hips: 2.0, shoulder: 3.9 },
+  door: { w: 4.6, h: 7.6 },        // >= 1.25x a person's height with hair (1.43x to the head top), >= person width + 0.5
+  storey: 9,                       // floor to floor: door + lintel + floor
+  plinth: 0.5,                     // the house's base step; floors and doors start here
+  win: { w: 3.4, h: 3.8, sill: 2.6 }, // sill near hip height, window top above head height
+  fence: 2.6,                      // about hip height (0.4-0.6x a person)
+  lamp: 11,                        // street lamps about 2x a person
+  car: 1.6,                        // car body scale: roof just under a person's shoulder
+  tree: 1.35,                      // street tree scale: canopy well above heads
+};
+const S_ = SCALE;
+
+type HouseOpts = { x: number; z: number; face: number; w: number; h: number; wall: string; roof: string; door?: string; storeys?: number; shutters?: string; depth?: number };
+/** door: the hinge (rotate .rotation.y negative to swing it open); front: local z of the front wall; winX/sillY: ground-floor
+ *  window centre offsets and the top of their sills (local), for props on a window ledge. */
+export type House = { g: THREE.Group; door: THREE.Object3D; doorWorld: THREE.Vector3; lock: THREE.Mesh; front: number; doorW: number; doorH: number;
+  winX: number; sillY: number; opening: THREE.Mesh; setOpen: (a: number) => void };
 
 export class World {
   root = new THREE.Group();
@@ -92,42 +112,60 @@ export class World {
 
   house(o: HouseOpts): House {
     const g = new THREE.Group(); g.position.set(o.x, 0, o.z); g.rotation.y = o.face; this.root.add(g);
-    const W = o.w, H = o.h, D = 9;
+    const W = o.w, H = o.h, D = o.depth ?? 14, P = S_.plinth, DW = S_.door.w, DH = S_.door.h, ST = S_.storey;
     box(g, W, H, D, o.wall, 0, H / 2, 0, 0.1);
-    box(g, W + 0.2, 0.5, D + 0.2, "#f3efe6", 0, 0.25, 0, 0.05);
-    // gable roof
-    const rise = 3.6, ov = 0.9;
+    box(g, W + 0.3, P, D + 0.3, "#f3efe6", 0, P / 2, 0, 0.05);
+    // gable roof (rise in proportion to the depth)
+    const rise = D * 0.4, ov = 1.2;
     const sh = new THREE.Shape(); sh.moveTo(-D / 2 - ov, 0); sh.lineTo(D / 2 + ov, 0); sh.lineTo(0, rise); sh.closePath();
-    const rg = new THREE.ExtrudeGeometry(sh, { depth: W + 1.2, bevelEnabled: true, bevelSize: 0.12, bevelThickness: 0.12, bevelSegments: 2 }); rg.center();
+    const rg = new THREE.ExtrudeGeometry(sh, { depth: W + 1.6, bevelEnabled: true, bevelSize: 0.16, bevelThickness: 0.16, bevelSegments: 2 }); rg.center();
     const roof = new THREE.Mesh(rg, mat(o.roof, { rough: 0.6 })); roof.rotation.y = Math.PI / 2; roof.position.y = H + rise / 2 - 0.1; roof.castShadow = true; roof.receiveShadow = true; g.add(roof);
-    box(g, 1.1, 2, 1.1, "#c45a42", W * 0.28, H + 2.4, -1.5, 0.08); // chimney
+    box(g, 1.6, 3.2, 1.6, "#c45a42", W * 0.28, H + rise * 0.55, -D * 0.2, 0.1); // chimney
     const zf = D / 2 + 0.06;
     const storeys = o.storeys ?? 2;
+    const wx = Math.max(DW / 2 + 0.6 + S_.win.w / 2 + 0.25, W * 0.31), ww = S_.win.w, wh = S_.win.h;
     for (let s = 0; s < storeys; s++) for (let i = 0; i < 3; i++) {
       if (s === 0 && i === 1) continue;
-      const x = (i - 1) * W * 0.3, y = 2.4 + s * 3.4;
-      box(g, 2.1, 2.3, 0.25, "#ffffff", x, y, zf, 0.06);
-      const pane = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.9), winM); pane.position.set(x, y, zf + 0.14); g.add(pane);
-      box(g, 0.12, 1.9, 0.1, "#ffffff", x, y, zf + 0.17, 0); box(g, 1.7, 0.12, 0.1, "#ffffff", x, y + 0.1, zf + 0.17, 0);
-      if (o.shutters) { box(g, 0.7, 2.3, 0.15, o.shutters, x - 1.45, y, zf + 0.05, 0.04); box(g, 0.7, 2.3, 0.15, o.shutters, x + 1.45, y, zf + 0.05, 0.04); }
-      box(g, 2.4, 0.2, 0.5, "#ffffff", x, y - 1.25, zf + 0.15, 0.04);
+      const x = (i - 1) * wx, y = P + s * ST + S_.win.sill + wh / 2;
+      box(g, ww + 0.4, wh + 0.4, 0.3, "#ffffff", x, y, zf, 0.08);
+      const pane = new THREE.Mesh(new THREE.PlaneGeometry(ww, wh), winM); pane.position.set(x, y, zf + 0.16); g.add(pane);
+      box(g, 0.16, wh, 0.12, "#ffffff", x, y, zf + 0.2, 0); box(g, ww, 0.16, 0.12, "#ffffff", x, y + 0.15, zf + 0.2, 0);
+      if (o.shutters) { box(g, 0.75, wh + 0.4, 0.18, o.shutters, x - ww / 2 - 0.62, y, zf + 0.05, 0.05); box(g, 0.75, wh + 0.4, 0.18, o.shutters, x + ww / 2 + 0.62, y, zf + 0.05, 0.05); }
+      box(g, ww + 0.8, 0.26, 0.7, "#ffffff", x, y - wh / 2 - 0.3, zf + 0.2, 0.05); // sill
     }
-    const door = new THREE.Group(); door.position.set(0, 0.5, zf); g.add(door);
-    box(door, 2.0, 3.4, 0.22, o.door ?? "#c9761f", 0, 1.7, 0, 0.06);
-    box(door, 0.12, 0.12, 0.2, "#e9c24a", 0.65, 1.6, 0.15, 0.03); // knob
-    const lock = box(door, 0.5, 0.62, 0.22, "#d8a520", 0.65, 2.2, 0.2, 0.06); lock.visible = false; // optional story prop (outside lock), hidden by default
-    box(door, 0.08, 0.2, 0.05, "#3a2a10", 0.65, 2.15, 0.33, 0);
-    box(g, 2.8, 0.25, 1.0, "#a7633a", 0, 4.1 + 0.5, zf + 0.4, 0.05); // door canopy
-    box(g, 3.2, 0.4, 1.6, "#dcd6cc", 0, 0.2, zf + 0.8, 0.05); // step
-    const dw = new THREE.Vector3(); g.updateMatrixWorld(true); door.getWorldPosition(dw);
-    const h = { g, door, doorWorld: dw, lock }; this.houses.push(h); return h;
+    // the doorway: a dark opening in a white frame, and the door on a hinge at its left edge
+    const opening = new THREE.Mesh(new THREE.PlaneGeometry(DW, DH), new THREE.MeshBasicMaterial({ color: "#120c18" }));
+    opening.position.set(0, P + DH / 2, zf + 0.01); g.add(opening);
+    box(g, 0.35, DH + 0.35, 0.3, "#ffffff", -DW / 2 - 0.17, P + DH / 2 + 0.17, zf + 0.04, 0.05);
+    box(g, 0.35, DH + 0.35, 0.3, "#ffffff", DW / 2 + 0.17, P + DH / 2 + 0.17, zf + 0.04, 0.05);
+    box(g, DW + 0.7, 0.35, 0.3, "#ffffff", 0, P + DH + 0.17, zf + 0.04, 0.05);
+    const door = new THREE.Group(); door.position.set(-DW / 2, P, zf + 0.06); g.add(door);
+    const dc = o.door ?? "#c9761f";
+    box(door, DW, DH, 0.24, dc, DW / 2, DH / 2, 0, 0.07);
+    box(door, DW - 1.0, DH * 0.36, 0.1, dc, DW / 2, DH * 0.72, 0.14, 0.05); box(door, DW - 1.0, DH * 0.36, 0.1, dc, DW / 2, DH * 0.28, 0.14, 0.05); // panels
+    box(door, 0.18, 0.18, 0.24, "#e9c24a", DW - 0.6, 3.0, 0.16, 0.04); // knob at hand height
+    const lock = box(door, 0.6, 0.75, 0.24, "#d8a520", DW - 0.6, 3.7, 0.22, 0.07); lock.visible = false; // optional story prop (outside lock), hidden by default
+    box(door, 0.1, 0.24, 0.05, "#3a2a10", DW - 0.6, 3.65, 0.36, 0);
+    box(g, DW + 1.6, 0.3, 1.4, "#a7633a", 0, P + DH + 0.75, zf + 0.6, 0.06); // door canopy
+    box(g, DW + 1.4, P, 1.8, "#dcd6cc", 0, P / 2, zf + 0.9, 0.05); // step
+    const doorWorld = new THREE.Vector3(); g.updateMatrixWorld(true); g.localToWorld(doorWorld.set(0, P, zf));
+    const setOpen = (a: number) => { door.rotation.y = -1.6 * a; };
+    const h: House = { g, door, doorWorld, lock, front: zf, doorW: DW, doorH: DH, winX: wx, sillY: P + S_.win.sill - 0.17, opening, setOpen };
+    this.houses.push(h); return h;
   }
-  fence(x0: number, x1: number, z: number) {
-    const g = new THREE.Group(); this.root.add(g);
-    for (let x = x0; x <= x1; x += 1.1) { const p = box(g, 0.28, 1.6, 0.18, "#ffffff", x, 0.8, z, 0.05); }
-    box(g, x1 - x0, 0.18, 0.12, "#ffffff", (x0 + x1) / 2, 0.6, z, 0.03); box(g, x1 - x0, 0.18, 0.12, "#ffffff", (x0 + x1) / 2, 1.2, z, 0.03);
+  /** picket fence from x0 to x1, with a gap (gate opening) at each x in gaps, gapW wide */
+  fence(x0: number, x1: number, z: number, gaps: number[] = [], gapW = 6.2) {
+    const g = new THREE.Group(); this.root.add(g); const F = S_.fence;
+    const runs: [number, number][] = []; let a = x0;
+    for (const c of [...gaps].sort((p, q) => p - q)) { if (c - gapW / 2 > a) runs.push([a, c - gapW / 2]); a = c + gapW / 2; }
+    if (a < x1) runs.push([a, x1]);
+    for (const [r0, r1] of runs) {
+      for (let x = r0; x <= r1 + 0.01; x += 1.3) box(g, 0.36, F, 0.22, "#ffffff", x, F / 2, z, 0.06);
+      box(g, r1 - r0, 0.22, 0.14, "#ffffff", (r0 + r1) / 2, F * 0.38, z, 0.03); box(g, r1 - r0, 0.22, 0.14, "#ffffff", (r0 + r1) / 2, F * 0.76, z, 0.03);
+      for (const x of [r0, r1]) box(g, 0.55, F + 0.35, 0.4, "#ffffff", x, (F + 0.35) / 2, z, 0.08); // gate posts
+    }
   }
-  tree(x: number, z: number, s = 1, dark = false) {
+  tree(x: number, z: number, s = S_.tree, dark = false) {
     box(this.root, 0.7 * s, 3 * s, 0.7 * s, "#8a5a36", x, 1.5 * s, z, 0.1);
     const m = mat(dark ? "#2f6b3a" : "#4cae4a", { flat: true, rough: 0.9 });
     const a = new THREE.Mesh(new THREE.IcosahedronGeometry(2.4 * s, 0), m); a.position.set(x, 4.4 * s, z); a.castShadow = true; a.rotation.set(x, z, 0); this.root.add(a);
@@ -139,15 +177,17 @@ export class World {
     for (let i = 0; i < 3; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry((2.6 - i * 0.6) * s, 3 * s, 6), m); c.position.set(x, (2.8 + i * 1.6) * s, z); c.castShadow = true; this.root.add(c); }
   }
   lamp(x: number, z: number, side: number) {
-    box(this.root, 0.3, 7, 0.3, "#2f3540", x, 3.5, z, 0.08);
-    box(this.root, 0.25, 0.25, 2.0, "#2f3540", x, 7, z - side * 0.9, 0.05);
-    box(this.root, 1.1, 0.35, 0.8, "#2f3540", x, 6.85, z - side * 1.8, 0.08);
-    const bulb = box(this.root, 0.8, 0.12, 0.55, mat("#fff4cf", { emissive: 1.2 }), x, 6.65, z - side * 1.8, 0.03);
-    const gl = glow(this.root, "#ffd98a", 5, x, 6.4, z - side * 1.8, 0.7); gl.visible = false; this.lampGlows.push(gl);
+    const L = S_.lamp, k = L / 7;
+    box(this.root, 0.7, 0.6, 0.7, "#2f3540", x, 0.3, z, 0.1);
+    box(this.root, 0.4, L, 0.4, "#2f3540", x, L / 2, z, 0.1);
+    box(this.root, 0.32, 0.32, 2.0 * k, "#2f3540", x, L, z - side * 0.9 * k, 0.06);
+    box(this.root, 1.5, 0.45, 1.1, "#2f3540", x, L - 0.2, z - side * 1.8 * k, 0.1);
+    const bulb = box(this.root, 1.1, 0.14, 0.75, mat("#fff4cf", { emissive: 1.2 }), x, L - 0.45, z - side * 1.8 * k, 0.04);
+    const gl = glow(this.root, "#ffd98a", 6.5, x, L - 0.8, z - side * 1.8 * k, 0.7); gl.visible = false; this.lampGlows.push(gl);
     return bulb;
   }
   car(x: number, z: number, color: string, ry = 0) {
-    const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; this.root.add(g);
+    const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; g.scale.setScalar(S_.car); this.root.add(g);
     box(g, 5, 1.4, 2.4, color, 0, 1.2, 0, 0.3); box(g, 2.8, 1.1, 2.2, "#a9e3f2", -0.3, 2.35, 0, 0.25);
     for (const [a, b] of [[-1.6, 1.15], [1.6, 1.15], [-1.6, -1.15], [1.6, -1.15]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.4, 16), mat("#22252c")); w.rotation.x = Math.PI / 2; w.position.set(a, 0.55, b); g.add(w); }
     return g;
@@ -155,17 +195,29 @@ export class World {
   street() {
     const walls = ["#ffd447", "#ffa24c", "#ff8fb1", "#8fd3ff", "#b49cff", "#7fe0a8", "#fff1c9", "#ff6f61"];
     const roofs = ["#e8433a", "#f26b2c", "#7a4bd6", "#3a7bd5", "#8a4a2a", "#e8433a", "#6b4a3a", "#2f8f6a"];
-    for (let i = 0; i < 9; i++) {
-      this.house({ x: -40 + i * 15, z: -16, face: 0, w: 11, h: 7.4, wall: walls[i % 8], roof: roofs[i % 8], shutters: i % 3 === 1 ? "#a8622f" : undefined });
-      this.house({ x: -33 + i * 15, z: 16, face: Math.PI, w: 11, h: 7.4, wall: walls[(i + 4) % 8], roof: roofs[(i + 3) % 8], shutters: i % 3 === 2 ? "#4b6fb0" : undefined });
+    // houses sit back from the fence (front wall at |z| 14) so there is a front yard and a path to each door
+    const N = 8, SP = 17, HW = 15.2, HZ = 21, HH = S_.plinth + 2 * S_.storey + 0.5;
+    const nx: number[] = [], sx: number[] = [];
+    for (let i = 0; i < N; i++) {
+      nx.push(-40 + i * SP); sx.push(-33 + i * SP);
+      this.house({ x: nx[i], z: -HZ, face: 0, w: HW, h: HH, wall: walls[i % 8], roof: roofs[i % 8], shutters: i % 3 === 1 ? "#a8622f" : undefined });
+      this.house({ x: sx[i], z: HZ, face: Math.PI, w: HW, h: HH, wall: walls[(i + 4) % 8], roof: roofs[(i + 3) % 8], shutters: i % 3 === 2 ? "#4b6fb0" : undefined });
     }
-    this.fence(-46, 96, -10.3); this.fence(-40, 104, 10.3);
-    for (let i = 0; i < 10; i++) { this.lamp(-38 + i * 15, -9.4, -1); this.lamp(-30 + i * 15, 9.4, 1); }
-    for (let i = 0; i < 9; i++) { this.tree(-47 + i * 15, -11.5, 0.75); this.tree(-26 + i * 15, 11.8, 0.7); }
-    // flower beds behind fences
+    this.fence(-48, nx[N - 1] + 8, -10.3, nx); this.fence(-41, sx[N - 1] + 8, 10.3, sx);
+    // garden paths from each door to the gate
+    for (const [xs, s] of [[nx, -1], [sx, 1]] as const) for (const x of xs) box(this.root, 3.6, 0.08, 3.9, "#e6ddd0", x, 0.04, s * 12.1, 0.02);
+    // lamps at the back of the sidewalk, between the doors (never in front of one), heads out over the sidewalk
+    for (let i = 0; i < N; i++) { this.lamp(nx[i] + SP / 2, -9.2, -1); this.lamp(sx[i] + SP / 2, 9.2, 1); }
+    // trees in the front-yard corners between houses
+    for (let i = 0; i <= N; i++) { this.tree(nx[0] - SP / 2 + i * SP, -12.2); this.tree(sx[0] - SP / 2 + i * SP, 12.2); }
+    // flower beds behind fences (not on the paths)
     const r = rng(5), fl = ["#ff5a7a", "#ffd23a", "#ffffff", "#b07aff"];
-    for (let i = 0; i < 90; i++) { const s = new THREE.Mesh(new THREE.IcosahedronGeometry(0.22, 0), mat(fl[i % 4], { flat: true })); s.position.set(-46 + r() * 140, 0.5, (i % 2 ? -1 : 1) * (11 + r() * 1.2)); this.root.add(s); }
-    this.car(-14, 2.6, "#e8433a"); this.car(30, -2.6, "#3a7bd5", Math.PI);
+    for (let i = 0; i < 110; i++) {
+      const side = i % 2 ? -1 : 1, xs = side < 0 ? nx : sx, x = -46 + r() * (N * SP);
+      if (xs.some((c) => Math.abs(c - x) < 3)) continue;
+      const s = new THREE.Mesh(new THREE.IcosahedronGeometry(0.3, 0), mat(fl[i % 4], { flat: true })); s.position.set(x, 0.5, side * (11 + r() * 1.6)); this.root.add(s);
+    }
+    this.car(-14, 2.7, "#e8433a"); this.car(30, -2.7, "#3a7bd5", Math.PI);
   }
   square() {
     // the town-hall square, west end of the street (x -95)
@@ -174,14 +226,14 @@ export class World {
     pl.rotation.x = -Math.PI / 2; pl.position.set(cx, 0.03, cz); pl.receiveShadow = true; this.root.add(pl);
     const ring = new THREE.Mesh(new THREE.RingGeometry(12, 12.5, 64), mat("#4a7be0")); ring.rotation.x = -Math.PI / 2; ring.position.set(cx, 0.05, cz); this.root.add(ring);
     // town hall facing +x (toward the street)
-    const g = new THREE.Group(); g.position.set(cx - 26, 0, cz); g.rotation.y = Math.PI / 2; this.root.add(g);
+    const g = new THREE.Group(); g.position.set(cx - 26, 0, cz); g.rotation.y = Math.PI / 2; g.scale.setScalar(1.4); this.root.add(g);
     box(g, 26, 10, 10, "#f1ede4", 0, 5, -2, 0.1);
     box(g, 27, 1, 11, "#ffffff", 0, 10.4, -2, 0.08);
     for (let i = 0; i < 6; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.7, 8.6, 16), mat("#ffffff", { rough: 0.5 })); c.position.set(-8.5 + i * 3.4, 5, 3.6); c.castShadow = true; g.add(c); }
     box(g, 22, 0.6, 3, "#e4ded2", 0, 0.3, 4.2, 0.05); box(g, 20, 0.6, 2, "#e4ded2", 0, 0.9, 3.6, 0.05);
     const sh = new THREE.Shape(); sh.moveTo(-12, 0); sh.lineTo(12, 0); sh.lineTo(0, 3.6); sh.closePath();
     const ped = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 1.4, bevelEnabled: false }), mat("#ffffff")); ped.position.set(0, 10.9, 2.6); ped.castShadow = true; g.add(ped);
-    box(g, 2.6, 4, 0.4, "#7b4a2a", 0, 2.6, 3.1, 0.05);
+    box(g, 4.0, 5.8, 0.4, "#7b4a2a", 0, 1.2 + 2.9, 3.1, 0.05); // doors: 5.6 x 8.1 at the hall's 1.4 scale
     // clock tower
     box(g, 5.4, 9, 5.4, "#f1ede4", 0, 15.5, -2, 0.1);
     const clock = new THREE.Mesh(new THREE.CircleGeometry(1.9, 40), new THREE.MeshStandardMaterial({ map: canvasTex(256, 256, (c) => {
@@ -197,7 +249,7 @@ export class World {
     const f1 = new THREE.Mesh(new THREE.CylinderGeometry(4, 4.3, 1.1, 32), mat("#d9d5dc")); f1.position.set(cx + 6, 0.55, cz - 15); f1.castShadow = true; this.root.add(f1);
     const fw = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 3.5, 0.2, 32), mat("#6cc6ff", { rough: 0.1 })); fw.position.set(cx + 6, 1.0, cz - 15); this.root.add(fw);
     const f2 = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.8, 3, 16), mat("#d9d5dc")); f2.position.set(cx + 6, 2, cz - 15); this.root.add(f2);
-    for (const [x, z] of [[cx - 10, cz + 22], [cx + 12, cz + 22], [cx - 10, cz - 24], [cx + 14, cz - 26]]) this.tree(x, z, 1);
+    for (const [x, z] of [[cx - 10, cz + 22], [cx + 12, cz + 22], [cx - 10, cz - 24], [cx + 14, cz - 26]]) this.tree(x, z, 1.6);
     for (const [x, z] of [[cx + 4, cz + 14], [cx - 14, cz + 14], [cx - 14, cz - 14]]) this.lamp(x, z, 1);
   }
   skyline() {
@@ -335,3 +387,31 @@ export class World {
     (this.dust.material as THREE.PointsMaterial).color.set(on ? "#cfe0ff" : "#ffffff");
   }
 }
+
+/** Measures the built world against the cast and returns one line per rule ("OK ..." or "FAIL ..."). Run it through the
+ *  Proportions composition (prints to the render log) after any change to the set, the cast or a story's own props. */
+export const checkScale = (w: World): string[] => {
+  const out: string[] = [], P = SCALE.person;
+  const ok = (pass: boolean, msg: string) => out.push(`${pass ? "OK  " : "FAIL"} ${msg}`);
+  const probe = new Char({ skin: "#fff", shirt: "#fff", pants: "#fff", hair: "#fff", hairStyle: "spiky" });
+  probe.monsterParts.forEach((o) => o.removeFromParent()); probe.root.updateMatrixWorld(true); // human form, tallest hair
+  const pb = new THREE.Box3().setFromObject(probe.root); const ph = pb.max.y - pb.min.y, pw = pb.max.x - pb.min.x;
+  ok(Math.abs(ph - P.h) < 0.6, `person measures ${ph.toFixed(2)} tall with hair x ${pw.toFixed(2)} wide (SCALE.person ${P.h} x ${P.w})`);
+  for (const [i, h] of w.houses.entries()) {
+    if (h.doorH < 1.25 * ph || h.doorW < pw + 0.5) ok(false, `house ${i}: door ${h.doorW} x ${h.doorH} is too small for a ${ph.toFixed(1)}-tall person`);
+  }
+  const h0 = w.houses[0];
+  if (h0) {
+    ok(h0.doorH >= 1.25 * ph, `door height ${h0.doorH} = ${(h0.doorH / ph).toFixed(2)}x a person with hair (>= 1.25)`);
+    ok(h0.doorW >= pw + 0.5, `door width ${h0.doorW} vs person width ${pw.toFixed(1)} (>= +0.5)`);
+    ok(SCALE.storey >= h0.doorH + 1.2, `storey ${SCALE.storey} >= door + 1.2`);
+    ok(h0.sillY - SCALE.plinth >= P.hips * 0.8 && h0.sillY - SCALE.plinth <= P.shoulder, `window sill ${(h0.sillY - SCALE.plinth).toFixed(1)} above the floor: between hips and shoulders`);
+    ok(SCALE.win.sill + SCALE.win.h >= ph, `window top ${(SCALE.win.sill + SCALE.win.h).toFixed(1)} above head height`);
+  }
+  const r = (v: number, lo: number, hi: number, what: string) => ok(v >= lo && v <= hi, `${what} = ${v.toFixed(2)}x a person (${lo}-${hi})`);
+  r(SCALE.fence / ph, 0.35, 0.6, `fence ${SCALE.fence}`);
+  r(SCALE.lamp / ph, 1.6, 2.6, `lamp ${SCALE.lamp}`);
+  r((2.9 * SCALE.car) / ph, 0.7, 1.0, `car roof ${(2.9 * SCALE.car).toFixed(1)}`);
+  r((5.8 * SCALE.tree) / ph, 1.2, 3, `street tree crown ${(5.8 * SCALE.tree).toFixed(1)}`);
+  return out;
+};
