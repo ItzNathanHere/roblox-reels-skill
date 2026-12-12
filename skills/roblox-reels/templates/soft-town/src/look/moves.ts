@@ -4,6 +4,7 @@
 // into the story's public/dances/ when building). Sides are the character's own (their right = screen left when
 // they face the camera).
 import { Move, Pose, squat } from "./dance";
+import { MOVES2 } from "./moves2";
 
 // ---- d06 "dino shuffle" (little brother, video 1): knees-bent footwork with a kick on every beat, hand to mouth
 // and forearm across the chest, then forearms crossed at the waist with heel kicks, then a dab-like arm swing with
@@ -136,4 +137,4 @@ const KNEES: Move = {
   ],
 };
 
-export const MOVES: Record<string, Move> = { [DINO.name]: DINO, [KNEES.name]: KNEES };
+export const MOVES: Record<string, Move> = Object.fromEntries([DINO, KNEES, ...MOVES2].map((m) => [m.name, m]));

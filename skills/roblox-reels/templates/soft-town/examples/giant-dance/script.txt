@@ -1,0 +1,29 @@
+In this town, once a year, a giant walks down from the mountains and makes every single person dance for him.
+[dance giant robot-stomp 12 123]
+If he likes your moves, he gives you a golden crown.
+If he doesn't, he turns you into a garden gnome. Forever.
+Last year, half my street ended up in somebody's flower bed.
+This year, the first one up was Officer Dan, the scariest cop in town.
+He hasn't smiled since nineteen ninety eight.
+[dance cop cop-roll 16 129.2]
+The giant leaned down, stared at him for a really long time... and gave him a crown.
+Officer Dan cried. Just a little.
+Next up was my grandma. She's eighty one, and she walks with a cane.
+She threw the cane into the crowd.
+[dance grandma hands-on-knees 32 143.6]
+Crown. Obviously. The giant even clapped, and the clap knocked three people over.
+Then my little brother went up. He's six, and he practised in the mirror for a whole week.
+[dance brother dino-shuffle 16 123]
+Crown. He made me hold it so he could do his dance again.
+And then... it was my turn.
+Here's the thing. I can't dance. At all. My body just does... this.
+[dance me bad-dance 12 129.2]
+Silence. Total silence. The giant raised one huge finger and pointed it right at me.
+I closed my eyes and waited to become a gnome.
+But nothing happened.
+When I opened my eyes, the giant was doing my dance.
+[dance giant bad-dance 12 129.2]
+Badly. Proudly. In front of the whole town.
+Turns out, in nine hundred years, nobody had ever danced worse than him.
+He put his own crown on my head and said, finally, someone like me.
+So now I'm the official dance teacher of this town. Which is a problem. Because I still can't dance.
