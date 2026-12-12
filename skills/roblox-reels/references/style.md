@@ -44,8 +44,11 @@ Before / after the rescale (Dec 2026): characters used to be 5.3 tall next to 3.
 | ![](scale/before-doorway.jpg) ![](scale/after-doorway.jpg) | ![](scale/before-porch.jpg) ![](scale/after-porch.jpg) | ![](scale/before-street.jpg) ![](scale/after-street.jpg) | ![](scale/before-night.jpg) ![](scale/after-night.jpg) |
 
 **Check it.** `COMP=Proportions node stills.mjs out/prop_ 0,1,2,3 0.5` renders four stills (someone in an open door,
-porch, street, night close-up) and prints `checkScale()`'s report; every line must say `OK`. Run it after any change to
-the set, and add the same numbers to any new prop or set a story builds:
+porch, street, night close-up) and prints `checkScale()`'s report; every line must say `OK`. Fences, lamps, cars and
+trees are measured from their built geometry through the prop registry (`look/registry.ts`): register every prop a
+story builds with its kind (`registerProp(obj, "hand", "key")`) and `COMP=Lineup node stills.mjs out/lineup_ 0,1 0.5`
+measures it and shows it next to a person. The shot lint also fails any shot where someone is taller than the door
+beside them. All checks: [qa.md](qa.md). The rules behind the numbers:
 - a person fits through every door they use, with headroom; nobody is taller than a doorway they stand in;
 - furniture is sized to the person: seat ~2, table ~2.6-3, bed ~1.8 high, counter ~3, shelf tops below 7;
 - props in hands are hand-sized (a key is under 1 unit), a window ledge prop sits on `house.sillY` at `house.winX`;
