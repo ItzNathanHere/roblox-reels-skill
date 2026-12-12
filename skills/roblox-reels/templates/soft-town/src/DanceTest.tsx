@@ -67,8 +67,8 @@ class Director {
     });
     // locked medium-full shot, gentle push-in on each bar
     const push = (beat % 4) / 4;
-    cam.position.set(STAGE.x + 18 - push * 0.6, 4.6, STAGE.z + 0.6); cam.fov = 38; cam.near = 0.2; cam.far = 3000; cam.updateProjectionMatrix();
-    cam.lookAt(STAGE.x, 4.2, STAGE.z);
+    cam.position.set(STAGE.x + 13.5 - push * 0.5, 4.0, STAGE.z + 0.5); cam.fov = 38; cam.near = 0.2; cam.far = 3000; cam.updateProjectionMatrix();
+    cam.lookAt(STAGE.x, 3.5, STAGE.z);
   }
 }
 

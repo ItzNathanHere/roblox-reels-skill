@@ -22,9 +22,10 @@ export type Pose = Partial<{
   legL: V3; legR: V3; shinL: number; shinR: number;
 }>;
 /** a key on the beat grid: b = beat (0 = start of the move, fractions allowed), ease = how it arrives */
-export type Key = { b: number; p: Pose; ease?: "smooth" | "snap" | "linear" };
+export type Key = { b: number; p: Pose; ease?: "flow" | "hit" | "hold" | "linear" };
 /** a dance move: loops every `beats` beats. `src` says where it was taken from (video + time) */
 export type Move = { name: string; beats: number; keys: Key[]; src?: string; note?: string;
+  /** strength of the automatic groove (bounce, pulse, nod, sway); default 1, 0 = none */ groove?: number;
   /** false = a one-off choreography that holds its last pose instead of looping */ loop?: boolean;
   /** the song it was danced to: file under public/dances/, tempo, first downbeat (s into the file) */ song?: { file: string; bpm: number; downbeat: number } };
 
@@ -74,30 +75,58 @@ export const setPose = (c: Char, p: Pose, base?: { x: number; y: number; z: numb
   if (base) { c.root.position.set(base.x, base.y, base.z); c.root.rotation.y = base.ry + (p.ry ?? 0) * D; }
 };
 
-const ease = (t: number, e: Key["ease"]) => e === "linear" ? t : e === "snap" ? 1 - Math.pow(1 - t, 3) : t * t * (3 - 2 * t);
-const lerpPose = (a: Pose, b: Pose, t: number): Pose => {
+// --- interpolation ---------------------------------------------------------------------------------------------
+// Keys are joined with a Catmull-Rom curve, so the body keeps moving THROUGH each key instead of stopping on every
+// beat (stopping on every key is what makes a dance look like slow motion). ease "hit" arrives fast and settles;
+// "hold" stops on the key (a freeze); "linear" is a straight line.
+const combine = (ps: Pose[], ws: number[]): Pose => {
   const o: any = {};
-  for (const k of NUM_KEYS) { const x = (a as any)[k] ?? 0, y = (b as any)[k] ?? 0; if (x || y) o[k] = x + (y - x) * t; }
+  for (const k of NUM_KEYS) { let v = 0, any = false; ps.forEach((p, i) => { const x = (p as any)[k]; if (x) { v += x * ws[i]; any = true; } }); if (any) o[k] = v; }
   for (const k of VEC_KEYS) {
-    const x = (a as any)[k], y = (b as any)[k]; if (!x && !y) continue;
-    const xa = x ?? (y.length === 2 ? [0, 0] : [0, 0, 0]), ya = y ?? (x.length === 2 ? [0, 0] : [0, 0, 0]);
-    o[k] = xa.map((q: number, i: number) => q + (ya[i] - q) * t);
+    const n = k.startsWith("hand") ? 2 : 3; let any = false; const v = new Array(n).fill(0);
+    ps.forEach((p, i) => { const x = (p as any)[k]; if (x) { any = true; for (let j = 0; j < n; j++) v[j] += x[j] * ws[i]; } });
+    if (any) o[k] = v;
   }
   return o;
 };
-/** the pose of a move at a beat position (loops; a key at b = beats is implied from the key at 0) */
+const lerpPose = (a: Pose, b: Pose, t: number): Pose => combine([a, b], [1 - t, t]);
+export const addPose = (a: Pose, b: Pose): Pose => combine([a, b], [1, 1]);
+const shape = (t: number, e: Key["ease"]) => e === "hit" ? 1 - Math.pow(1 - t, 2.4) : e === "hold" ? t * t * (3 - 2 * t) : t;
+const catmull = (p0: Pose, p1: Pose, p2: Pose, p3: Pose, t: number): Pose => {
+  const t2 = t * t, t3 = t2 * t;
+  return combine([p0, p1, p2, p3], [0.5 * (-t + 2 * t2 - t3), 0.5 * (2 - 5 * t2 + 3 * t3), 0.5 * (t + 4 * t2 - 3 * t3), 0.5 * (-t2 + t3)]);
+};
+const sampleKeys = (m: Move, beat: number): Pose => {
+  const keys = [...m.keys].sort((x, y) => x.b - y.b), n = keys.length;
+  if (!n) return {};
+  if (n === 1) return keys[0].p;
+  const once = m.loop === false;
+  if (once && beat <= keys[0].b) return keys[0].p;
+  if (once && beat >= keys[n - 1].b) return keys[n - 1].p;
+  const b = once ? beat : ((beat - keys[0].b) % m.beats + m.beats) % m.beats + keys[0].b;
+  // key i as a point on an endless (looping) or clamped (one-off) sequence
+  const at = (i: number): Key => once ? keys[Math.max(0, Math.min(n - 1, i))] : { ...keys[((i % n) + n) % n], b: keys[((i % n) + n) % n].b + Math.floor(i / n) * m.beats };
+  let i = 0; while (i < n - 1 + (once ? 0 : 1) && at(i + 1).b <= b) i++;
+  const k1 = at(i), k2 = at(i + 1), t = shape((b - k1.b) / Math.max(1e-6, k2.b - k1.b), k2.ease);
+  if (k2.ease === "linear") return lerpPose(k1.p, k2.p, t);
+  if (k2.ease === "hold") return lerpPose(k1.p, k2.p, t);
+  return catmull(at(i - 1).p, k1.p, k2.p, at(i + 2).p, t);
+};
+/** the groove every dancer has on top of the steps: a drop into each beat, a chest pulse, a head nod that lags
+ *  a little, and a sway across two beats. amount 0 turns it off (move.groove sets it, default 1). */
+export const groove = (beat: number, amount = 1): Pose => {
+  if (!amount) return {};
+  const c = Math.cos(2 * Math.PI * beat), s2 = Math.sin(Math.PI * beat);
+  return { dy: -0.09 * amount * (0.5 + 0.5 * c), chest: [3.5 * amount * c, 3 * amount * s2, 2.5 * amount * s2],
+    head: [5 * amount * Math.cos(2 * Math.PI * (beat - 0.18)), 0, -2 * amount * s2], hips: [0, -3 * amount * s2, 0] };
+};
+/** the pose of a move at a beat position: the keyed steps (head and hands trailing a touch behind the body, so
+ *  limbs follow through instead of moving as one block) plus the groove. Loops unless move.loop is false. */
 export const sampleMove = (m: Move, beat: number): Pose => {
-  const keys = [...m.keys].sort((x, y) => x.b - y.b);
-  if (!keys.length) return {};
-  if (m.loop === false) { if (beat <= keys[0].b) return keys[0].p; if (beat >= keys[keys.length - 1].b) return keys[keys.length - 1].p; }
-  const b = m.loop === false ? beat : ((beat % m.beats) + m.beats) % m.beats;
-  const loop = [...keys, { ...keys[0], b: keys[0].b + m.beats }];
-  for (let i = 0; i < loop.length - 1; i++) {
-    const k0 = loop[i], k1 = loop[i + 1];
-    if (b >= k0.b && b < k1.b) return lerpPose(k0.p, k1.p, ease((b - k0.b) / (k1.b - k0.b), k1.ease));
-  }
-  const last = loop[loop.length - 2], first = loop[loop.length - 1]; // before the first key: blend from the last
-  return lerpPose(last.p, first.p, ease((b + m.beats - last.b) / (first.b - last.b), first.ease));
+  const body = sampleKeys(m, beat), lag = sampleKeys(m, beat - 0.12), lag2 = sampleKeys(m, beat - 0.06);
+  const p: Pose = { ...body, head: lag.head, handL: lag.handL, handR: lag.handR, foreL: lag2.foreL, foreR: lag2.foreR };
+  const end = m.loop === false && beat >= Math.max(...m.keys.map((k) => k.b));
+  return end ? p : addPose(p, groove(beat, m.groove ?? 1));
 };
 
 /** beat clock: frame -> beat for a song with a given BPM and first downbeat (seconds into the clip) */

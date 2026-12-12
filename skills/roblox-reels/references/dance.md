@@ -22,6 +22,14 @@ character's own sides; `setPose()` does the mapping.
   forward 58 needs legs forward about 64 to keep them upright.
 - `mirror(p)` swaps sides. `Move = { name, beats, keys: [{ b, p, ease }], loop?, song? }`.
   `sampleMove(move, beat)` interpolates; `beatAt(frame, fps, bpm, downbeat)` is the clock.
+- **Fluid, not slow motion.** Keys are joined with a Catmull-Rom curve, so the body moves through each key
+  instead of stopping on it (stopping on every beat reads as slow motion). `ease: "hit"` arrives fast and settles,
+  `"hold"` freezes on the key, `"linear"` is a straight line. `sampleMove` also trails the head and hands a touch
+  behind the body (follow-through) and adds `groove()`: a drop into every beat, a chest pulse, a lagging head nod
+  and a two-beat sway (`move.groove`, default 1, 0 = off).
+- Key the "and" too: real footwork changes every half beat. Reference dances move about twice as much per beat
+  as a one-key-per-beat version, so add half-beat keys wherever the reference moves between beats.
+- Frame the dance shot close (the dancer about two thirds of the frame height); a small dancer reads as slow.
 - Check every new move in the DanceTest composition (stills at a few beats) before using it in a reel.
 
 ## The library (look/moves.ts)

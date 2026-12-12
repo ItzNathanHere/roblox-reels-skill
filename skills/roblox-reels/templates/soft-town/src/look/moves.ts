@@ -9,10 +9,15 @@ const across = (p: Pose): Pose => ({ ...p, armL: [75, -90, 5], foreL: 105, armR:
 const crossedLow: Pose = { armL: [38, -90, -4], foreL: 80, armR: [38, -90, -4], foreR: 80 };
 const kickR = (b: number, extra: Pose = {}): Pose => squat(0.3, { legR: [32, 0, 12], shinR: 26, chest: [8, -10, 0], head: [0, 6, -4], ...extra });
 const down = (extra: Pose = {}): Pose => squat(0.42, { chest: [10, 0, 0], ...extra });
+// the "and" between beats: the kicking foot flicks out further before it comes back down
+const flick = (p: Pose): Pose => ({ ...p, legR: [48, 0, 22], shinR: 8, dy: (p.dy ?? 0) + 0.06 });
+// add a flick on the "and" after every kick (even beats); odd-beat keys are the mirrored side, so flick the left foot
+const withFlicks = (keys: { b: number; p: Pose }[]) => keys.flatMap((k) => k.b % 2 === 0
+  ? [k, { b: k.b + 0.5, p: k.b % 4 === 2 || (k.b >= 4 && k.b % 4 === 2) ? mirror(flick(mirror(k.p))) : flick(k.p) }] : [k]);
 const DINO: Move = {
   name: "dino-shuffle", beats: 16, src: "d06", song: { file: "d06.wav", bpm: 123, downbeat: 0.86 },
   note: "footwork loop; good for kids and anyone showing off",
-  keys: [
+  keys: withFlicks([
     { b: 0, p: across(kickR(0)) }, { b: 1, p: across(down()) },
     { b: 2, p: mirror(across(kickR(0))) }, { b: 3, p: mirror(across(down())) },
     { b: 4, p: kickR(0, { ...crossedLow, dx: -0.15, chest: [12, 12, 0] }) }, { b: 5, p: down({ ...crossedLow, chest: [12, 0, 0] }) },
@@ -23,7 +28,7 @@ const DINO: Move = {
     { b: 13, p: down({ armL: [25, 0, 30], foreL: 40, armR: [20, -90, 0], foreR: 70 }) },
     { b: 14, p: mirror(kickR(0, { armL: [40, 0, 62], foreL: 30, armR: [20, -90, 0], foreR: 70, head: [0, -10, 12] })) },
     { b: 15, p: mirror(down({ armL: [25, 0, 30], foreL: 40, armR: [20, -90, 0], foreR: 70 })) },
-  ],
+  ]),
 };
 
 // ---- d04: "hands on your knees" (grandma, video 1) - a 32-beat one-off routine that follows the song's
@@ -40,7 +45,7 @@ const KNEES: Move = {
   keys: [
     { b: 0, p: { ry: -20, armL: [100, -90, 30], foreL: 115, armR: [10, 0, 10], chest: [0, -8, 0] } },
     { b: 1, p: { ry: -20, armL: [100, -60, 45], foreL: 70, armR: [10, 0, 10], chest: [0, -12, 0] } },
-    { b: 2, p: knees(0.6, 6), ease: "snap" }, { b: 3, p: knees(0.68, 6) },
+    { b: 2, p: knees(0.6, 6), ease: "hit" }, { b: 3, p: knees(0.68, 6) },
     { b: 4, p: knees(0.65, 16) }, { b: 5, p: knees(0.65, -4) }, { b: 6, p: knees(0.65, 16) },
     { b: 7, p: squat(0.95, { legL: [30, 0, 0], chest: [20, 15, 0], armR: [60, 0, 50], foreR: 20, armL: [50, 0, 10], foreL: 30 }) },
     { b: 8, p: squat(1.1, { shinR: 30, chest: [24, 20, 0], armL: [70, 0, 20], foreL: 20, armR: [40, 0, 40] }) },
