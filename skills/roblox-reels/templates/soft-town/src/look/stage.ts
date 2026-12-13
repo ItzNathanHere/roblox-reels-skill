@@ -1,4 +1,4 @@
-// Dance mode set pieces: the spotlit dance stage, the dancer pair (R6 story body + R15 dance body of one person),
+// Dance mode set pieces: the spotlit dance stage, the dancer pair (story body + R15 dance body of one person),
 // and the timeline a dance reel is cut to (story/voice/timeline.json from scripts/dance_voice.py).
 import * as THREE from "three";
 import { Char, Look, Expr } from "./char";
@@ -22,15 +22,15 @@ export const makeStage = (root: THREE.Object3D, at: THREE.Vector3, facing: numbe
   return g;
 };
 
-/** One person in a dance reel: the R6 body for story shots and an R15 copy (look/char.ts body "r15") for dances. */
+/** One person in a dance reel: a story body (the Look's own, R15 unless it says r6) and an R15 copy for dances. */
 export class Dancer {
   story: Char; dance: Char; scale: number;
   constructor(root: THREE.Object3D, look: Look, scale = 1) {
-    this.story = new Char({ ...look, body: "r6" }); this.dance = new Char({ ...look, body: "r15" }); this.scale = scale;
+    this.story = new Char({ ...look }); this.dance = new Char({ ...look, body: "r15" }); this.scale = scale;
     [this.story, this.dance].forEach((c) => { c.root.scale.setScalar(scale); root.add(c.root); c.root.visible = false; });
   }
   hide() { this.story.root.visible = this.dance.root.visible = false; }
-  /** show the story body (R6) at p facing ry; returns it for posing */
+  /** show the story body at p facing ry; returns it for posing */
   at(p: THREE.Vector3 | [number, number, number], ry = 0, face?: Expr) {
     this.dance.root.visible = false; const c = this.story; c.root.visible = true;
     if (Array.isArray(p)) c.root.position.set(...p); else c.root.position.copy(p); c.root.rotation.set(0, ry, 0);

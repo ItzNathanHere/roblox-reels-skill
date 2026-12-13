@@ -179,7 +179,7 @@ export type Look = {
   neck?: Neck; neckColor?: string; skirt?: string; held?: Held; heldColor?: string;
   /** "big" = broad shoulders and belly (scale the whole person with tall) */ build?: "normal" | "big";
   fur?: string; horns?: string; eyeGlow?: string; tall?: number;
-  /** r6 = story body (default), r15 = jointed dance body (look/dance.ts) */ body?: "r6" | "r15";
+  /** r15 = jointed body with elbows and knees (the default, story and dance shots); r6 = the classic one-piece limbs */ body?: "r6" | "r15";
   /** R15 only: "bendy" (default) = each limb and the torso is one block that bends smoothly at its joints;
    *  "seams" = separate parts with small gaps, like a stock Roblox R15 avatar */ joints?: "bendy" | "seams";
 };
@@ -237,12 +237,12 @@ const drawStyle = (g: CanvasRenderingContext2D, st: string, shirt: string, lc: s
 export class Char {
   root = new THREE.Group(); hips = new THREE.Group(); head = new THREE.Group();
   armL = new THREE.Group(); armR = new THREE.Group(); legL = new THREE.Group(); legR = new THREE.Group();
-  /** dance joints: waist, elbows, wrists, knees, ankles. They only show on the R15 body (Look.body = "r15"), which
-   *  dance shots use; the R6 story body keeps one piece per limb. Pose them with setPose() (look/dance.ts). */
+  /** joints: waist, elbows, wrists, knees, ankles. They show on the R15 body (the default); an R6 body
+   *  (Look.body = "r6") keeps one piece per limb. Pose them with setPose() (look/dance.ts). */
   chest = new THREE.Group(); foreL = new THREE.Group(); foreR = new THREE.Group(); handL = new THREE.Group(); handR = new THREE.Group();
   shinL = new THREE.Group(); shinR = new THREE.Group(); footL = new THREE.Group(); footR = new THREE.Group();
-  /** which body was built: "r6" (story, the default) or "r15" (dance shots; Look.body = "r15") */
-  body: "r6" | "r15" = "r6";
+  /** which body was built: "r15" (the default) or "r6" (Look.body = "r6") */
+  body: "r6" | "r15" = "r15";
   prop = new THREE.Group(); humanParts: THREE.Object3D[] = []; monsterParts: THREE.Object3D[] = [];
   faceMat: THREE.MeshStandardMaterial; look: Look; isMonster = false;
   furParts: THREE.Mesh[] = []; skinParts: THREE.Mesh[] = [];
@@ -254,7 +254,7 @@ export class Char {
     const furM = mat(L.fur ?? "#5b4a6e", { rough: 0.95 });
     // waist joint: everything above the belt hangs off the chest, pivoting at the belt line (y 2.1)
     const W = 2.1; this.chest.position.y = W; this.hips.add(this.chest);
-    const r15 = L.body === "r15"; this.body = r15 ? "r15" : "r6";
+    const r15 = L.body !== "r6"; this.body = r15 ? "r15" : "r6";
     const sm = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.8 }); sm.map = shirtTex(L.shirt, L.logo ?? "none", L.logoColor ?? "#ffd23a", L.shirtStyle ?? "plain", L.pants);
     const sideM = mat(L.shirt);
     const claws = (p: THREE.Object3D, y: number) => {

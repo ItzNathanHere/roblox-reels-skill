@@ -1,0 +1,8 @@
+# The starter story: a short sample that shows the parts (rename, rewrite, keep the machinery).
+# One sentence per line, numbers as words. "..." or [pause] at the end of a line = a longer breath. '#' lines are skipped.
+In this town, everyone is looking for one golden key.
+It's hidden in a pile of ten thousand keys.
+See that guy? He's been digging since he was nine.
+And me? I've got a spoon... and my duck, Waffles.
+Day one.
+Wish us luck.

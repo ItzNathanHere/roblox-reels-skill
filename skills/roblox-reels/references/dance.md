@@ -4,15 +4,15 @@ Reels in the "In this town" + viral dances style: townsfolk take turns dancing o
 This file covers the rig, the move format, the library of 17 moves and how a dance reel is built
 (templates/soft-town/examples/giant-dance is a complete example).
 
-## Two bodies: R6 for the story, R15 for dances (look/char.ts)
+## Bodies: R15 by default (look/char.ts)
 
-- **R6 (default)**: the classic one-piece limbs. Every story shot uses it, as before.
-- **R15** (`Look.body = "r15"`): jointed at the waist, elbows, wrists, knees and ankles, with slightly slimmer
-  limbs. By default each limb, the torso and the waist are **one bendy block** (look/bendy.ts: a skinned mesh
+- **R15 (default, story and dance shots)**: jointed at the waist, elbows, wrists, knees and ankles, with slightly
+  slimmer limbs. By default each limb, the torso and the waist are **one bendy block** (look/bendy.ts: a skinned mesh
   whose bones are the joint groups), so bends are smooth with no gaps. `Look.joints = "seams"` builds separate
-  parts with small gaps instead, like a stock Roblox R15 avatar. Same height, colours, hair
-  and face, so the same person reads as the same person. Dance shots build an R15 copy of the character:
-  `new Char({ ...look, body: "r15" })`, shown only during the dance and hidden otherwise.
+  parts with small gaps instead, like a stock Roblox R15 avatar.
+- **R6** (`Look.body = "r6"`): the classic one-piece limbs, for a reel that wants the old stiff look. Same height,
+  colours, hair and face. `Dancer` (look/stage.ts) still keeps a story body and a dance body per person; with the R15
+  default they are the same build.
 - Joints: `chest` (waist), `foreL/foreR` (elbows), `handL/handR` (wrists), `shinL/shinR` (knees), `footL/footR`
   (ankles). On R6 the groups exist but hold nothing, so posing them does nothing visible.
 - Feet stay level with the ground automatically (unless a pose names `footL/footR`), which is what keeps squats,
@@ -98,7 +98,7 @@ runtime, so narration is about 200-280 words. No narration and no captions durin
    `timeline.json` (every line and dance with start/end seconds) and `words.json` (narration words only).
 3. **Story**: copy examples/giant-dance into `src/`, add a Composition in Root.tsx, copy `timeline.json` and
    `words.json` next to story.ts. Shots are anchored to words with `W(line, word)` and to dance segments from the
-   timeline. look/stage.ts has `makeStage()` (spotlit stage + banner), `Dancer` (one person as an R6 story body
+   timeline. look/stage.ts has `makeStage()` (spotlit stage + banner), `Dancer` (one person as a story body
    and an R15 dance body: `.at()` for story shots, `.dancing(move, sec, bpm, ...)` for dances) and `danceAt()`.
 4. **Sound**: `python scripts/dance_mix.py <music.wav> public/mix.wav` ducks the music bed under the voice and
    fades it out for every dance. The composition plays each dance's song from its first downbeat. For a muted

@@ -1,0 +1,6 @@
+# <line> <word> <sound> [gain] [frame offset]   (line and word count from 0; see scripts/mix.py for the sounds)
+0 0 whoosh 0.6 -6
+1 6 pop 0.8
+2 0 ding 0.5
+3 6 boing 0.6
+4 0 thump 0.7

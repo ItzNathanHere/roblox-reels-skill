@@ -2,7 +2,7 @@
 //   CastSheet   frame = page + 5 * variant: 6 roles per page beside a front door at true scale (look/cast.ts);
 //               variant 0, 1, 2 ... re-rolls everyone's seed, to show how the same role changes between reels
 //   FaceSheet   frame 0: every expression (look/char.ts ALL_EXPR), frame 1: the same on another skin tone
-//   ActSheet    frame = act index: the act at 5 moments across its length, R6 story body (look/acting.ts)
+//   ActSheet    frame = act index: the act at 5 moments across its length, R15 body (look/acting.ts)
 //   COMP=CastSheet node stills.mjs out/cast_ 0,1,2,3,4 0.5
 import React, { useMemo } from "react";
 import * as THREE from "three";

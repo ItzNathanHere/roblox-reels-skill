@@ -1,0 +1,5 @@
+story/voice/
+audio/
+public/mix.wav
+out/
+node_modules

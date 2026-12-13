@@ -1,8 +1,9 @@
 # Character kit: roles, wardrobe, faces and acting
 
 Everything lives in `templates/soft-town/src/look/`: `cast.ts` (roles), `wear.ts` (wardrobe), `char.ts` (faces,
-hair, shirt styles) and `acting.ts` (gestures). The kit is built for the R6 story body; the same Look also builds the
-R15 dance body, so a role can step on stage and dance (references/dance.md) in the same clothes.
+hair, shirt styles) and `acting.ts` (gestures). Everyone has the R15 body by default (elbows, knees, one bendy block per
+limb), in story and dance shots, so a role can step on stage and dance (references/dance.md) in the same clothes.
+`Look.body = "r6"` gives the classic one-piece limbs if a reel wants them.
 
 ```ts
 import { role } from "./look/cast";
@@ -73,11 +74,11 @@ Reactions: cry (tear streams), laugh (tears of joy), angry (gritted teeth, anger
 eyes), nervous (sweat, gritted smile), disgust (tongue out), cool (half lids, smirk), pout.
 `c.setFace(e, talking, blinking)`; `act()` blinks and moves the mouth for you.
 
-## Acting (40 acts)
+## Acting (43 acts)
 
 Times are in seconds. One-off acts (point, shocked, faint, bow...) land and hold, so start them on the word they
-react to; looping acts can run under a whole line. Arms swing from the shoulder only (R6), so gestures read with
-straight arms. Walk and run move the legs only: move the root yourself (about 3.2 and 7 units a second).
+react to; looping acts can run under a whole line. Elbows and knees bend (R15), so hands reach the hips, the chin, an
+ear or the other arm. Walk and run move the legs only: move the root yourself (about 3.2 and 7 units a second).
 
 | act | what | face |
 |---|---|---|
@@ -121,6 +122,9 @@ straight arms. Walk and run move the legs only: move the root yourself (about 3.
 | `flex` | showing off strength, chest out | cool |
 | `in-love` | swaying dreamily, hands together | love |
 | `sus` | leaning in, side-eye, one hand on the chin | sus |
+| `hands-on-hips` | hands on the hips, impatient or proud (R15) | determined |
+| `arms-crossed` | arms crossed, not impressed (R15) | smirk |
+| `phone-call` | talking on a phone held to the ear (R15) | talk |
 
 Mix with `addPose(actPose("talk", t), { head: [0, 20, 0] })` to aim the head, or `blendPose(a, b, k)` to ease from
 one act into the next over 0.2-0.3 s.
@@ -132,7 +136,7 @@ one act into the next over 0.2-0.3 s.
 - `COMP=CastTurnaround node stills.mjs out/turn_ 0 0.5`: the console prints the face, eye and attachment checks for
   every role (hats and glasses must not hide the eyes; nothing floats). All 26 roles pass.
 - `COMP=FaceSheet node stills.mjs out/face_ 0,1 1`: every face on two skin tones.
-- `COMP=ActSheet node stills.mjs out/act_ 0,1,...,39 0.4`: each act at five moments.
+- `COMP=ActSheet node stills.mjs out/act_ all 0.4`: each act at five moments.
 - `COMP=CastDemo node stills.mjs out/demo_ 0,1,2 0.5`: a street scene of roles acting, in the reel's look.
 
 A story still uses its own Turnaround (`makeTurnaround`) with its real cast, as in references/qa.md.

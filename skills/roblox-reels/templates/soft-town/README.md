@@ -19,18 +19,28 @@ Everything visual for a reel: world, cast, effects and the render setup. See [..
 | `public/Montserrat.ttf` | Caption font (SIL OFL, `public/OFL.txt`) |
 
 ## Making a reel with it
-1. Copy `templates/hat-town/` (story machinery: `story.ts` shot plan anchored to word times, `build.sh` chain).
-2. Copy this folder's `src/look/` and `public/` into it, and install `@remotion/fonts @remotion/bundler @remotion/renderer`.
-3. Replace hat-town's `kit.ts / chars.ts / world.ts` imports with `look/`, and in the composition call `useSoftLook()`
-   instead of setting tone mapping and fog by hand (see `StyleLab.tsx` `Inner`).
-4. Check scale: `COMP=Proportions node stills.mjs out/prop_ 0,1,2,3 0.5` (every report line OK). House helpers:
-   `house.front` (local z of the front wall), `house.door` (hinge; negative `rotation.y` opens it), `house.setOpen(0..1)`,
-   `house.winX` / `house.sillY` (ground-floor window ledge), `house.doorW` / `house.doorH`.
-5. Register the story's props (`registerProp`), add `Lint`, `Turnaround` and `Lineup` compositions for the story
-   (`makeLint`, `makeTurnaround`, `makeLineup`; see [../../references/qa.md](../../references/qa.md)) and run them.
-6. Check stills: `node stills.mjs out/stills/a_ 37,112 0.5` (`COMP=YourComp` for your composition).
+The folder is a complete reel project: the look kit plus a short starter story.
+
+| Path | What it is |
+|---|---|
+| `story/script.txt` | the narration, one sentence per line (`...` or `[pause 0.8]` = a longer breath) |
+| `story/sfx.txt` | sound effects on words: `<line> <word> <sound> [gain] [frame offset]` (scripts/mix.py lists the sounds) |
+| `story/names.txt` | odd names or words for whisper to listen for (optional) |
+| `src/story/story.ts` | the story: cast (`role()` + a new `SEED`), the duck, props, the shot list cut on words (`W(line, word)`), `CARDS` (title cards, number pops) |
+| `src/story/Reel.tsx` | the reel composition plus its checks (`ReelLint`, `ReelTurnaround`, `ReelLineup`) and the `COVER` frame |
+| `src/story/words.json`, `meta.json` | written by the build (word times; reel length in frames); the sample's are included so it renders as is |
+
+1. Copy this folder, install it (`bash /mnt/project-files/offline-kit/install-offline.sh <folder>`, then `source ~/.reels-kit/env.sh`).
+2. Write the script, then the story in `src/story/story.ts` (the sample shows every part; keep the shape).
+3. Voice and word times first (`python <skill>/scripts/tts.py`, then `words.py`), so `W()` has real times while you plan shots.
+4. Check as you go: `COMP=ReelLint node lint.mjs out/lint.md` and `COMP=Reel node stills.mjs out/s_ 60,150,300 0.5`.
+5. `bash <skill>/scripts/build.sh af_heart 1.3` makes everything: `out/final/captioned.mp4`, `clean.mp4`, `cover.jpg`.
+
+House helpers: `house.front` (local z of the front wall), `house.door` (hinge; negative `rotation.y` opens it),
+`house.setOpen(0..1)`, `house.winX` / `house.sillY` (ground-floor window ledge), `house.doorW` / `house.doorH`.
+Parked cars stand at x -14 (z 2.7) and x 30 (z -2.7) on the main street; keep cameras out of them.
 
 ```bash
-npm install
-npx remotion render src/index.ts StyleLab out/lab.mp4 --gl=swangle --concurrency=4   # ~1 s a frame at 1080x1920
+npx remotion studio src/index.ts      # preview the reel (with sound once public/mix.wav exists)
+npx remotion render src/index.ts StyleLab out/lab.mp4 --gl=swangle --concurrency=4   # the look's reference scenes
 ```

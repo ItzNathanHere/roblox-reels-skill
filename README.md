@@ -151,16 +151,16 @@ In Claude Code, after installing:
 
 > Use the roblox reels skill and make an "In this town" reel about a town where it rains whatever people are thinking.
 
-Or run the worked example yourself:
+Or build the starter story yourself:
 
 ```bash
-cp -R ~/.claude/skills/roblox-reels/templates/hat-town my-reel && cd my-reel
+cp -R ~/.claude/skills/roblox-reels/templates/soft-town my-reel && cd my-reel
 npm install
-bash ~/.claude/skills/roblox-reels/scripts/build.sh
-# -> out/final/captioned.mp4 (1440x2560, 30 fps), clean.mp4, caption clips, QA report
+bash ~/.claude/skills/roblox-reels/scripts/build.sh af_heart 1.3
+# -> out/final/captioned.mp4 (1080x1920, 30 fps), clean.mp4, cover.jpg, cues.md, QA report
 ```
 
-`build.sh` runs voice, word timing, sound mix, frame render, encode, captions and QA in order. Set `CONCURRENCY`, `SCALE` or `KEYS="LIE,BLOCK"` to change the render load, output size or highlighted caption words.
+`build.sh` runs voice, word timing, sound mix, picture checks, a chunked frame render, encode, captions, the cover frame and QA in order. Set `BGM`, `CONCURRENCY`, `CHUNK`, `SKIP_VOICE=1` or `FORCE=1` to change the music, render load, chunk size, keep the voice, or render past lint failures.
 
 <p align="center"><img src="docs/stills.jpg" width="720" alt="Eight frames from Hat Town with captions"></p>
 
@@ -171,14 +171,15 @@ skills/roblox-reels/
   SKILL.md                  workflow and the rules that decide whether it looks good
   assets/audio/             numbers-bgm.mp3, in-this-town-huss.mp3, huss-huss-huss.mp3
   scripts/
-    build.sh                the whole chain
+    build.sh                the whole chain, from script to captioned reel and cover
     tts.py  words.py        Kokoro voice, faster-whisper word times aligned to the script
     mix.py                  synthesized sound effects, ducked music, cue sheet
     captions.py             word-synced captions, Shorts safe-zone check, alpha overlay
     sheet.sh                contact sheets
     short_qa.py             black, white, frozen and pop frames, loudness
+  references/               hit formula, style, cast, QA checks, dance mode
   templates/
-    hat-town/               full source of the example reel, with stills.mjs
+    soft-town/              the channel look plus a starter story: copy it to start a reel
 ```
 
 ## Credits

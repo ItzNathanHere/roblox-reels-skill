@@ -1,67 +1,102 @@
-# Sound (cartoon-3d-short step 8, simplified): event table -> synthesized SFX + the user's music bed ducked
-# under the voice, music drop on the "quiet" beat, -14 LUFS-ish master. Output 48 kHz, exact video length.
-import json, numpy as np, soundfile as sf
-SR, FPS, TOTAL = 48000, 30, 1260
-N = int(TOTAL / FPS * SR)
-words = json.load(open('story/voice/words.json'))
-lines = {}
-for w in words: lines.setdefault(w['line'], []).append(w)
-Wf = lambda l, i: round(lines[l][i]['s'] * FPS)
-fr = lambda f: int(f / FPS * SR)
-def ld(p):
-    y, sr = sf.read(p, always_2d=True); assert sr == SR; return y
-voice = ld('story/voice/voice_t.wav')[:, 0]
-v = np.zeros(N); v[:min(N, len(voice))] = voice[:N]
-music = ld('audio/numbers-bgm.wav')
-m = np.zeros((N, 2)); m[:] = music[:N]
-r = np.random.default_rng(3)
-t = lambda d: np.arange(int(d * SR)) / SR
-def env(n, a=0.004, d=0.12):
-    x = np.arange(n) / SR; return np.minimum(1, x / a) * np.exp(-x / d)
-def pop():   # block pop: pitched blip with fast downward chirp
-    x = t(0.16); f = 900 * np.exp(-x * 9) + 380
-    return np.sin(2 * np.pi * np.cumsum(f) / SR) * env(len(x), 0.002, 0.05)
-def ding(p=1320):
-    x = t(0.6); return (np.sin(2*np.pi*p*x) + 0.4*np.sin(2*np.pi*p*2.01*x)) * env(len(x), 0.002, 0.18) * 0.6
-def thump(p=70):
-    x = t(0.45); f = p * (1 + 2 * np.exp(-x * 30)); return np.sin(2*np.pi*np.cumsum(f)/SR) * env(len(x), 0.002, 0.14) * 1.2
-def saw(d=0.9):
-    x = t(d); n = r.standard_normal(len(x)); g = (np.sin(2*np.pi*5.5*x) > 0).astype(float) * 0.8 + 0.2
-    from scipy.signal import butter, lfilter
-    b, a = butter(2, [1200 / (SR/2), 5000 / (SR/2)], 'band'); return lfilter(b, a, n) * g * 0.5 * np.minimum(1, x/0.02)
-def boing():
-    x = t(0.5); f = 220 + 160 * np.sin(2*np.pi*9*x) * np.exp(-x*5); return np.sin(2*np.pi*np.cumsum(f)/SR) * env(len(x), 0.003, 0.2) * 0.6
-sfx = np.zeros((N, 2))
-def put(sig, f, g=1.0, lead=0):
-    s = fr(f) - lead
-    if sig.ndim == 1: sig = np.stack([sig, sig], 1)
-    e = min(N, s + len(sig)); sfx[s:e] += sig[:e - s] * g
-huss1, huss3 = ld('audio/in-this-town-huss.wav'), ld('audio/huss-huss-huss.wav')
-cues = []
-def cue(name, f, sig, g=1.0):
-    put(sig, f, g); cues.append(f"{f:5d}  {f/FPS:6.2f}s  {name}")
-for f in [Wf(0, 4), Wf(0, 13), Wf(1, 4), Wf(17, 8)]: cue('block pop +1', f, pop(), 0.8)
-cue('ding 6', Wf(2, 4), ding(1320), 0.5); cue('ding 19', Wf(2, 9), ding(990), 0.6)
-cue('whoosh up to tower', Wf(3, 3) - 8, huss1, 0.7); cue('thump clock tower', Wf(3, 6), thump(), 0.7)
-cue('saw', Wf(4, 7) - 10, saw(0.75), 0.55)
-for i in range(4): cue(f'block lands {i}', Wf(4, 8) + 1 + int(i * 1.5) + 16, thump(160 + i * 25), 0.35)
-cue('boing ???', Wf(7, 6), boing(), 0.6); cue('ding 0 lies', Wf(6, 5), ding(1760), 0.35)
-cue('blip ...', Wf(10, 0), pop() * 0.5, 0.6)
-cue('!!!', Wf(14, 2), ding(660), 0.5)
-cue('whoosh crane up', Wf(14, 4) - 4, huss3, 0.8); cue('thump clock', Wf(14, 8), thump(55), 0.9)
-cue('whoosh fall', Wf(15, 0) - 2, huss1[::-1].copy(), 0.8)
-cue('impact reveal', Wf(16, 0) - 2, thump(45), 1.0)
-# music: duck to -11 dB under speech, drop to silence on "the whole square went quiet" until "Pip looked up"
-vin = np.abs(v); k = int(0.25 * SR)
+# Sound: the voice, the music bed ducked under it, and sound effects on words.   Run from the project folder:
+#   python mix.py [--bgm music.wav] [--voice story/voice/voice_t.wav] [--words story/voice/words.json]
+#                 [--events story/sfx.txt] [--out audio/mix_raw.wav] [--meta src/story/meta.json] [--tail 1.5] [--fps 30]
+# Music: --bgm, else $BGM, else Nathan's edit /mnt/project-files/roblox-background-music.WAV (the channel default; for a
+# YouTube cut use BGM=/mnt/project-files/reels/music/youtube-safe-bgm.wav). Starts at 0:00, ducked to -7 dB with -13 dB
+# under speech, loops with a 2 s crossfade only if the reel is longer than the track, fades out over the last 1.3 s.
+# Events (story/sfx.txt), one per line, '#' for comments:   <line> <word> <sound> [gain] [frames offset]
+#   sounds: pop ding ding-low thump thump-low saw boing whoosh whoosh3 whoosh-down, and quiet / back (music drops to
+#   silence from the quiet word to the back word, for the "nothing. Silence." beat). Line and word count from 0.
+# Writes the mix (48 kHz stereo, exact reel length), audio/cues.md and the reel length in frames (--meta, read by story.ts).
+import argparse, json, os, numpy as np, soundfile as sf
+from scipy.signal import resample_poly, butter, lfilter
 from scipy.ndimage import maximum_filter1d, uniform_filter1d
-act = uniform_filter1d(maximum_filter1d((vin > 0.02).astype(float), k), int(0.1 * SR))
+ap = argparse.ArgumentParser()
+ap.add_argument("--bgm", default=os.environ.get("BGM", "/mnt/project-files/roblox-background-music.WAV"))
+ap.add_argument("--voice", default="story/voice/voice_t.wav"); ap.add_argument("--words", default="story/voice/words.json")
+ap.add_argument("--events", default="story/sfx.txt"); ap.add_argument("--out", default="audio/mix_raw.wav")
+ap.add_argument("--meta", default="src/story/meta.json"); ap.add_argument("--tail", type=float, default=1.5)
+ap.add_argument("--fps", type=int, default=30); ap.add_argument("--sfx-dir", default="audio")
+a = ap.parse_args()
+SR, FPS = 48000, a.fps
+
+def load(p):
+    y, sr = sf.read(p, always_2d=True)
+    if sr != SR: y = resample_poly(y, SR, sr, axis=0)
+    return y if y.shape[1] == 2 else np.repeat(y[:, :1], 2, 1)
+
+voice = load(a.voice)[:, 0]
+frames = int(np.ceil((len(voice) / SR + a.tail) * FPS)); N = int(frames / FPS * SR)
+v = np.zeros(N); v[:min(N, len(voice))] = voice[:N]
+words = json.load(open(a.words)); byline = {}
+for w in words: byline.setdefault(w["line"], []).append(w)
+def W(line, word):  # frame of a word's start
+    ws = byline[line]; return round(ws[min(word, len(ws) - 1)]["s"] * FPS)
+fr = lambda f: int(f / FPS * SR)
+
+# music: loop with a crossfade if needed
+m = load(a.bgm)
+while len(m) < N:
+    xf = 2 * SR; r = np.linspace(0, 1, xf)[:, None]
+    m = np.concatenate([m[:-xf], m[-xf:] * (1 - r) + m[:xf] * r, m[xf:]])
+m = m[:N]
+
+# synthesized effects
+rng = np.random.default_rng(3)
+T = lambda d: np.arange(int(d * SR)) / SR
+def env(n, at=0.004, d=0.12): x = np.arange(n) / SR; return np.minimum(1, x / at) * np.exp(-x / d)
+def pop():
+    x = T(0.16); f = 900 * np.exp(-x * 9) + 380; return np.sin(2 * np.pi * np.cumsum(f) / SR) * env(len(x), 0.002, 0.05)
+def ding(p=1320):
+    x = T(0.6); return (np.sin(2 * np.pi * p * x) + 0.4 * np.sin(2 * np.pi * p * 2.01 * x)) * env(len(x), 0.002, 0.18) * 0.6
+def thump(p=70):
+    x = T(0.45); f = p * (1 + 2 * np.exp(-x * 30)); return np.sin(2 * np.pi * np.cumsum(f) / SR) * env(len(x), 0.002, 0.14) * 1.2
+def saw(d=0.75):
+    x = T(d); n = rng.standard_normal(len(x)); g = (np.sin(2 * np.pi * 5.5 * x) > 0).astype(float) * 0.8 + 0.2
+    b, c = butter(2, [1200 / (SR / 2), 5000 / (SR / 2)], "band"); return lfilter(b, c, n) * g * 0.5 * np.minimum(1, x / 0.02)
+def boing():
+    x = T(0.5); f = 220 + 160 * np.sin(2 * np.pi * 9 * x) * np.exp(-x * 5); return np.sin(2 * np.pi * np.cumsum(f) / SR) * env(len(x), 0.003, 0.2) * 0.6
+def file(name):
+    p = os.path.join(a.sfx_dir, name)
+    return load(p) if os.path.exists(p) else None
+SOUNDS = {"pop": pop, "ding": ding, "ding-low": lambda: ding(990), "thump": thump, "thump-low": lambda: thump(45), "saw": saw, "boing": boing,
+          "whoosh": lambda: file("in-this-town-huss.wav"), "whoosh3": lambda: file("huss-huss-huss.wav"),
+          "whoosh-down": lambda: (lambda y: None if y is None else y[::-1].copy())(file("in-this-town-huss.wav"))}
+sfx = np.zeros((N, 2)); cues = []; quiet = []
+if os.path.exists(a.events):
+    for raw in open(a.events, encoding="utf-8"):
+        t = raw.split("#")[0].split()
+        if not t: continue
+        line, word, kind = int(t[0]), int(t[1]), t[2]
+        gain = float(t[3]) if len(t) > 3 else 0.7; off = int(t[4]) if len(t) > 4 else 0
+        f = W(line, word) + off
+        if kind in ("quiet", "back"): quiet.append((kind, f)); cues.append(f"{f:5d}  {f / FPS:6.2f}s  music {kind}"); continue
+        if kind not in SOUNDS: raise SystemExit(f"unknown sound '{kind}' in {a.events}; sounds: {', '.join(SOUNDS)}, quiet, back")
+        sig = SOUNDS[kind]()
+        if sig is None: print(f"skip {kind}: {a.sfx_dir} has no whoosh file"); continue
+        if sig.ndim == 1: sig = np.stack([sig, sig], 1)
+        s = fr(f)
+        if s < 0: sig = sig[-s:]; s = 0
+        e = min(N, s + len(sig))
+        if s < N: sfx[s:e] += sig[: e - s] * gain
+        cues.append(f"{f:5d}  {f / FPS:6.2f}s  {kind} (line {line} word {word})")
+
+# duck the music under the voice, drop it for quiet spans, fade out at the end
+act = uniform_filter1d(maximum_filter1d((np.abs(v) > 0.02).astype(float), int(0.25 * SR)), int(0.1 * SR))
 gain = 10 ** ((-7 - 6 * act) / 20)
-q0, q1 = fr(Wf(13, 2)), fr(Wf(14, 4) - 2)
-ramp = np.ones(N); ramp[q0:q1] = 0
-ramp[q0 - fr(6):q0] = np.linspace(1, 0, fr(6)); ramp[q1:q1 + fr(10)] = np.linspace(0, 1, fr(10))
-gain *= ramp
-fade = np.ones(N); fade[-fr(40):] = np.linspace(1, 0, fr(40))
-mix = np.stack([v, v], 1) * 1.0 + m * (gain * fade)[:, None] * 0.55 + sfx * 0.5
-sf.write('audio/mix_raw.wav', mix, SR)
-open('audio/cues.md', 'w').write("frame  time    event\n" + "\n".join(cues) + "\n")
-print("\n".join(cues))
+ramp = np.ones(N); q = sorted(quiet, key=lambda x: x[1]); i = 0
+while i < len(q):
+    if q[i][0] == "quiet":
+        s = fr(q[i][1]); e = next((fr(f) for k, f in q[i + 1:] if k == "back"), N)
+        ramp[s:e] = 0; d = fr(6); ramp[max(0, s - d):s] = np.minimum(ramp[max(0, s - d):s], np.linspace(1, 0, s - max(0, s - d)))
+        d = min(fr(10), N - e); ramp[e:e + d] = np.linspace(0, 1, d)
+    i += 1
+fade = np.ones(N); nf = min(N, int(1.3 * SR)); fade[-nf:] = np.linspace(1, 0, nf)
+mix = np.stack([v, v], 1) + m * (gain * ramp * fade)[:, None] * 0.55 + sfx * 0.5
+os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True); sf.write(a.out, mix, SR)
+os.makedirs("audio", exist_ok=True)
+open("audio/cues.md", "w").write("frame  time    event\n" + "\n".join(sorted(cues)) + "\n")
+if a.meta:
+    os.makedirs(os.path.dirname(a.meta) or ".", exist_ok=True)
+    json.dump({"frames": frames, "fps": FPS}, open(a.meta, "w"))
+print(f"{a.out}: {frames} frames ({frames / FPS:.1f} s), music {os.path.basename(a.bgm)}, {len(cues)} cues")

@@ -7,11 +7,11 @@ shot. The soft-town template has all three as code. Run them in this order befor
 
 | Step | Command (in the project folder) | Time | Pass when |
 |---|---|---|---|
-| 1. Shot lint | `COMP=Lint node lint.mjs out/lint.md` | seconds | no `FAIL`; every `WARN` fixed or explained |
+| 1. Shot lint | `COMP=ReelLint node lint.mjs out/lint.md` | seconds | no `FAIL`; every `WARN` fixed or explained |
 | 2. Scale | `COMP=Proportions node stills.mjs out/prop_ 0,1,2,3 0.5` | ~10 s | every report line `OK` |
-| 3. Lineup | `COMP=Lineup node stills.mjs out/lineup_ 0,1 0.5` | ~5 s | every line `OK` or `BEAT`; the sheet looks right |
-| 4. Turnaround | `COMP=Turnaround node stills.mjs out/turn_ 0,1,2,... 0.5` (one frame per character and monster form) | ~2 s a frame | every line `OK`; faces look right at every angle |
-| 5. Story stills | `node stills.mjs out/stills/a_ <frames> 0.5`, then `scripts/sheet.sh` | ~1 s a frame | include every shot the lint flagged |
+| 3. Lineup | `COMP=ReelLineup node stills.mjs out/lineup_ 0,1 0.5` | ~5 s | every line `OK` or `BEAT`; the sheet looks right |
+| 4. Turnaround | `COMP=ReelTurnaround node stills.mjs out/turn_ all 0.5` (one frame per character and monster form) | ~2 s a frame | every line `OK`; faces look right at every angle |
+| 5. Story stills | `COMP=Reel node stills.mjs out/stills/a_ <frames> 0.5`, then `scripts/sheet.sh` | ~1 s a frame | include every shot the lint flagged |
 
 `FAIL` means the picture is broken: the camera is inside something, someone is taller than the door beside them, a
 face is painted off the head. `WARN` means look at that shot's still and either fix it or say why it is fine (a back
@@ -44,7 +44,8 @@ at -60 to 60 degrees. Tests that the face decal lies on the head surface, that h
 front or a three-quarter view, and that no part floats free of the body.
 
 ## Hooking a story in
-In the story project's `Root.tsx` (the director is the class the reel already uses):
+The starter story already has all three (`src/story/Reel.tsx`, registered in `Root.tsx`; `build.sh` runs steps 1-4).
+For a story built another way, in its `Root.tsx` (the director is the class the reel already uses):
 ```tsx
 import { makeLint } from "./Lint"; import { makeTurnaround } from "./Turnaround"; import { makeLineup } from "./Lineup";
 const Lint = makeLint({ make: () => new Director(), total: TOTAL, shotOf: shotAt });  // shotOf optional: cuts are found from camera jumps
