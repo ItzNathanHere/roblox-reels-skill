@@ -126,7 +126,9 @@ def frame(f):
         if c['f0'] <= f < c['f1']:
             sc = POP[f - c['f0']] if f - c['f0'] < len(POP) else 1.0
             k = (c['text'], c['f0'], sc)
-            if k not in cache: cache[k] = draw(c, sc).tobytes()
+            if k not in cache:
+                if len(cache) > 8: cache.clear()  # keep only the current caption's frames: full-frame RGBA is 8 MB each (OOM on 2-min reels otherwise)
+                cache[k] = draw(c, sc).tobytes()
             return cache[k]
     return None
 blank = Image.new('RGBA', (W, H), (0, 0, 0, 0)).tobytes()
@@ -136,4 +138,8 @@ for f in range(a.frames):
     b = frame(f) or blank
     alpha.stdin.write(b)
 alpha.stdin.close(); alpha.wait()
-print('wrote', a.outdir, len(caps), 'captions')
+# the overlay must cover the whole video: a short clip freezes its last word on screen (Dec 2026 bug)
+n = int(subprocess.run(['ffprobe', '-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_frames',
+                        '-of', 'csv=p=0', f'{a.outdir}/captions_alpha.mov'], capture_output=True, text=True).stdout.strip() or 0)
+if n != a.frames or alpha.returncode: sys.exit(f'ERROR captions clip has {n} frames, expected {a.frames}')
+print('wrote', a.outdir, len(caps), 'captions,', n, 'frames')

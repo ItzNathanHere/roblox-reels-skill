@@ -61,6 +61,10 @@ echo "7/9 captions (house style: one lowercase yellow word)"
 if grep -q "WARNING" out/captions/log.txt; then echo "caption outside the safe zone: lower --max-width"; exit 1; fi
 ffmpeg -y -v error -i out/final/clean.mp4 -i out/captions/captions_alpha.mov -filter_complex "[0:v][1:v]overlay=format=auto" \
   -map 0:a:0 -c:v libx264 -crf 16 -preset slow -pix_fmt yuv420p -c:a copy -movflags +faststart out/final/captioned.mp4
+nf() { ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 "$1"; }
+NC=$(nf out/final/clean.mp4); NK=$(nf out/captions/captions_alpha.mov); NO=$(nf out/final/captioned.mp4)
+if [ "$NC" != "$NK" ] || [ "$NC" != "$NO" ]; then
+  echo "ERROR frame counts differ: video $NC, captions $NK, captioned $NO (a short caption clip freezes its last word)"; exit 1; fi
 
 echo "8/9 cover frame"
 COMP=Cover node stills.mjs out/final/cover_ 0 1 >/dev/null && mv out/final/cover_0000.jpg out/final/cover.jpg
